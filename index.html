@@ -131,7 +131,7 @@ details p{font-size:15px;color:var(--ink2);margin-top:8px}
 /* ---- order button: glossy black with a passing sheen ---- */
 .buy{position:relative;isolation:isolate}
 .buy{background:linear-gradient(180deg,#34343a,#0d0d0f 70%);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.6),0 14px 26px -12px rgba(0,0,0,.65)}
-.buy::before{content:"";position:absolute;inset-block:0;width:45%;left:-60%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);animation:sheen 3.6s ease-in-out infinite}
+.buy::before{content:"";position:absolute;inset-block:0;width:45%;left:-60%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(196,255,60,.55),transparent);mix-blend-mode:screen;animation:sheen 3.6s ease-in-out infinite}
 .buy::after{content:"←";font-weight:400;margin-inline-start:2px;transition:transform .2s}
 .buy:hover::after{transform:translateX(-4px)}
 @keyframes sheen{0%,55%{left:-60%}100%{left:130%}}
