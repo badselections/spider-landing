@@ -239,15 +239,6 @@ details p{font-size:15px;color:var(--ink2);margin-top:8px}
       <ellipse cx="5.5" cy="0" rx="7.2" ry="6" fill="url(#gCeph)"/>
       <ellipse cx="4.2" cy="-2.2" rx="2.4" ry="1.2" fill="#fff" fill-opacity=".2"/>
     </g>
-    <g id="peek" visibility="hidden">
-      <g id="plegs" fill="none" stroke="#0b0b0d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"></g>
-      <path d="M11 -2.2 L16.5 -4.2 M11 2.2 L16.5 4.2" stroke="#0b0b0d" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="-11" cy="0" rx="12.5" ry="9.5" fill="url(#gAbd)"/>
-      <ellipse cx="-14.5" cy="-3.2" rx="4" ry="2" fill="#fff" fill-opacity=".22"/>
-      <ellipse cx="-1.5" cy="0" rx="2.6" ry="2.2" fill="#0b0b0d"/>
-      <ellipse cx="5.5" cy="0" rx="7.2" ry="6" fill="url(#gCeph)"/>
-      <ellipse cx="4.2" cy="-2.2" rx="2.4" ry="1.2" fill="#fff" fill-opacity=".2"/>
-    </g>
   </svg>
   <div class="ticket" id="ticket"></div>
   <div class="ovtext" id="ovtext">
@@ -276,18 +267,8 @@ new IntersectionObserver(([e])=>sticky.classList.toggle('show',!e.isIntersecting
 const svgNS='http://www.w3.org/2000/svg',legsG=$('legs');
 for(let k=0;k<8;k++)legsG.appendChild(document.createElementNS(svgNS,'polyline'));
 const legEls=[...legsG.children];
-const plegsG=$('plegs');for(let k=0;k<8;k++)plegsG.appendChild(document.createElementNS(svgNS,'polyline'));
-const pLegEls=[...plegsG.children];
-// a second spider peeks in from the right edge for ~2s while the ticket comes down
-async function peek(S){const g=$('peek'),W=innerWidth,H=innerHeight,y=H*.36,out=W+60*S,inn=W-16*S;let x=out,lp=0,ang=Math.PI;
-  const put=(now,tw)=>{g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang*57.2958).toFixed(1)}) scale(${S*1.25})`);drawLegs(lp,0,now,tw,pLegEls)};
-  g.setAttribute('visibility','visible');put(performance.now(),false);
-  if(!await tween(520,(q,p,now)=>{x=lerp(out,inn,q);lp+=.05;put(now,false)},ease.out))return g.setAttribute('visibility','hidden');
-  tone(2600,1800,.05,'triangle',.03);
-  if(!await tween(2000,(q,p,now)=>{ang=Math.PI+Math.sin(p*Math.PI*3)*.18;put(now,true)}))return g.setAttribute('visibility','hidden');
-  await tween(420,(q,p,now)=>{x=lerp(inn,out,q);lp-=.06;put(now,false)},ease.inOut);g.setAttribute('visibility','hidden')}
 const LEG={hx:[7.5,5,2.5,0],base:[34,70,112,150],fem:[19,16,16,19],tib:[22,19,19,24]};
-function drawLegs(legP,crouch,now,twitch,els=legEls){
+function drawLegs(legP,crouch,now,twitch){
   for(let k=0;k<8;k++){
     const side=k<4?-1:1,j=k%4,grp=(j+(side>0?1:0))%2;
     const ph=legP*6.3+grp*Math.PI,sw=Math.sin(ph),lift=Math.max(0,Math.cos(ph));
@@ -297,7 +278,7 @@ function drawLegs(legP,crouch,now,twitch,els=legEls){
     const f=LEG.fem[j]*(1-crouch*.12),t=LEG.tib[j]*(1-lift*.12-crouch*.15);
     const kx=hx+Math.cos(kr)*f,ky=hy+Math.sin(kr)*f,fx=kx+Math.cos(fr)*t,fy=ky+Math.sin(fr)*t;
     const ex=fx+Math.cos(fr+side*.5)*3.5,ey=fy+Math.sin(fr+side*.5)*3.5;
-    els[k].setAttribute('points',`${hx},${hy} ${kx.toFixed(2)},${ky.toFixed(2)} ${fx.toFixed(2)},${fy.toFixed(2)} ${ex.toFixed(2)},${ey.toFixed(2)}`);
+    legEls[k].setAttribute('points',`${hx},${hy} ${kx.toFixed(2)},${ky.toFixed(2)} ${fx.toFixed(2)},${fy.toFixed(2)} ${ex.toFixed(2)},${ey.toFixed(2)}`);
   }
 }
 
@@ -344,7 +325,7 @@ async function order(){
   if(reduced){carry=false;ty=restY+40;sy=-80;place(0);$('stamp').classList.add('in');ovtext.classList.add('show');return}
   place(performance.now());
   // 1. drop down on the silk, carrying the ticket (sways a little)
-  tone(1500,420,.22);haptic(8);peek(S);
+  tone(1500,420,.22);haptic(8);
   if(!await tween(1150,(q,p,now)=>{sy=lerp(-140,restY,q);legP+=.02;rot=Math.sin(p*Math.PI*3)*(1-p)*6;place(now,false)},ease.back))return;
   // 2. settle with a tiny bounce, legs twitch while it "hands it over"
   if(!await tween(520,(q,p,now)=>{rot=Math.sin(p*Math.PI*2)*(1-p)*2.5;place(now,true)}))return;
@@ -362,7 +343,7 @@ async function order(){
 }
 const lerp=(a,b,t)=>a+(b-a)*t;
 document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',order));
-function closeOv(){running++;$('peek').setAttribute('visibility','hidden');ov.classList.remove('show');document.body.style.overflow=''}
+function closeOv(){running++;ov.classList.remove('show');document.body.style.overflow=''}
 $('ovClose').onclick=closeOv;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
 </script>
