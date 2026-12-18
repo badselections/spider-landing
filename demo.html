@@ -338,9 +338,9 @@ function renderList(){
 }
 $('q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();rows.forEach((r,i)=>{const t=TRACKS[i];if(!t)return;r.style.display=!q||(t.title+' '+t.artist).toLowerCase().includes(q)?'':'none'})});
 $('btnClear').onclick=()=>{$('q').value='';$('q').dispatchEvent(new Event('input'))};
-$('btnTop').onclick=()=>rows[cur]&&rows[cur].scrollIntoView({block:'center',behavior:'smooth'});
+$('btnTop').onclick=()=>scrollRow(cur,true);
 $('btnLike').onclick=e=>e.currentTarget.classList.toggle('liked');
-$('btnQueue').onclick=()=>rows[cur]&&rows[cur].scrollIntoView({block:'center',behavior:'smooth'});
+$('btnQueue').onclick=()=>scrollRow(cur,true);
 
 /* ---------- motion prefs, haptics, sound ---------- */
 const mqR=matchMedia('(prefers-reduced-motion: reduce)');
@@ -565,7 +565,10 @@ function drawNet(R,P,s){
 /* ---------- sequences ---------- */
 function visibleRowIdx(ex){const b=list.getBoundingClientRect(),top=Math.max(b.top,0),bot=Math.min(b.bottom,innerHeight)-24;
   return rows.map((r,i)=>{const q=r.getBoundingClientRect();return q.height>0&&q.top>=top-2&&q.bottom<=bot?i:-1}).filter(i=>i>=0&&!ex.includes(i))}
-function ensureVisible(i){const b=list.getBoundingClientRect(),q=rows[i].getBoundingClientRect();if(q.top<b.top||q.bottom>b.bottom-24)rows[i].scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}
+// scroll only the queue list, never the page around the preview
+function scrollRow(i,smooth){const r=rows[i];if(!r)return;const b=list.getBoundingClientRect(),q=r.getBoundingClientRect();
+  list.scrollTo({top:list.scrollTop+(q.top-b.top)-(list.clientHeight-q.height)/2,behavior:smooth&&!reduced()?'smooth':'auto'})}
+function ensureVisible(i){const b=list.getBoundingClientRect(),q=rows[i].getBoundingClientRect();if(q.top<b.top||q.bottom>b.bottom-24)scrollRow(i,true)}
 let lastPress=0;
 function gate(user){const t=performance.now();if(user&&t-lastPress<200)return false;if(user)lastPress=t;return true}
 function plain(){return reduced()||document.hidden}
