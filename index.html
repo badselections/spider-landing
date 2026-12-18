@@ -119,9 +119,9 @@ details p{font-size:15px;color:var(--ink2);margin-top:8px}
 .stamp{position:absolute;right:6px;top:10px;transform:rotate(-12deg) scale(2.4);opacity:0;border:2.5px solid #1d7a3a;color:#1d7a3a;border-radius:8px;padding:4px 10px;font-family:var(--font);font-weight:800;font-size:15px;letter-spacing:.06em;mix-blend-mode:multiply}
 .stamp.in{animation:stampIn .32s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes stampIn{to{opacity:.9;transform:rotate(-12deg) scale(1)}}
-.ovtext{position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));padding:0 18px;text-align:center;opacity:0;transform:translateY(16px);transition:.45s cubic-bezier(.2,.8,.2,1)}
+.ovtext{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:460px;margin:0 auto;padding:20px 18px 14px;background:#fff;border-radius:30px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.05);text-align:center;opacity:0;transform:translateY(16px);transition:.45s cubic-bezier(.2,.8,.2,1)}
 .ovtext.show{opacity:1;transform:none}
-.ovtext b{display:block;font-size:22px;letter-spacing:-.02em}
+.ovtext b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 .ovtext p{font-size:14.5px;color:var(--ink2);margin:4px auto 14px;max-width:34ch}
 .wa{width:min(360px,100%);height:58px;border-radius:29px;background:#0d0d0f;color:#fff;font-size:17px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
 .wa svg{width:22px;height:22px}
@@ -311,7 +311,8 @@ async function order(){
   $('wa').href=waLink(no,name);ticket.innerHTML=ticketHTML(no,name);ovtext.classList.remove('show');
   ov.classList.add('show');document.body.style.overflow='hidden';ac();
   const W=innerWidth,H=innerHeight,cx=W/2,tw=ticket.offsetWidth,th=ticket.offsetHeight;
-  const restY=Math.max(90,(H-th)/2-70),S=Math.min(1.35,Math.max(1,W/420));
+  const S=Math.min(1.35,Math.max(1,W/420)),DROP=34,panelTop=H-ovtext.offsetHeight-Math.max(12,parseFloat(getComputedStyle(ovtext).bottom)||12);
+  const restY=Math.max(26,Math.min(Math.max(90,(H-th)/2-70),panelTop-16-th-DROP-24*S));
   let sy=-60,legP=0,ty=0,rot=0,carry=true,spX=cx;
   const place=(now,twitch)=>{
     spd.setAttribute('transform',`translate(${spX.toFixed(1)} ${sy.toFixed(1)}) rotate(90) scale(${S})`);
@@ -334,7 +335,7 @@ async function order(){
   if(!await wait(520))return;
   // 4. bite the thread: ticket drops onto the "table", spider climbs back up
   tone(2400,900,.06,'triangle',.06);carry=false;ty=restY+24*S;
-  const ty0=ty,dropTo=ty0+60;
+  const ty0=ty,dropTo=ty0+DROP;
   const up=tween(900,(q,p,now)=>{sy=lerp(restY,-110,q);legP+=.06;place(now,false)},ease.inOut);
   await tween(620,(q,p,now)=>{ty=lerp(ty0,dropTo,q);rot=lerp(0,-2.2,q);place(now,false)},ease.back);
   ovtext.classList.add('show');
