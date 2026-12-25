@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitLine — Build Your Bowl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Courier+Prime:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{--hw:50rem;--hh:28.125rem;--coral:#f2766a;--coral-d:#e05d50;--coral-l:#ffe2dc;--teal:#0d6a6e;--teal-d:#0a5155;--teal-l:#d5efec;--cream:#fff8f0;--ink:#0f3b3e;--spring:cubic-bezier(.34,1.56,.64,1)}
+/* 1rem = 1u = 1% of the contained 16:9 scene */
+html{font-size:calc(min(100vw,177.78vh)/100);font-size:calc(min(100vw,177.78dvh)/100)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{cursor:none;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#9aa0a3;touch-action:none;user-select:none;-webkit-user-select:none}
+body *{cursor:none!important}
+button{font-family:inherit;border:0;background:none;color:inherit;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#counter{position:fixed;inset:-2%;background:#b7bcbe center/cover no-repeat}
+#counter::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.28) 100%)}
+#scene{position:fixed;left:50%;top:50%;translate:-50% -50%;width:calc(var(--hw)*2);height:calc(var(--hh)*2)}
+
+.sp{position:absolute;inset:0}
+.sp>i{display:block;background-repeat:no-repeat;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+
+/* header band */
+#band{position:fixed;left:0;right:0;top:calc(50% - var(--hh));height:3.1rem;background:var(--coral);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 calc(50vw - var(--hw) + 2.2rem)}
+#band::after{content:"";position:absolute;left:0;right:0;top:100%;height:.7rem;background:radial-gradient(circle at 50% 0,var(--coral) .69rem,transparent .71rem) 0 0/1.4rem .7rem repeat-x}
+#band nav{display:flex;gap:2.2rem}
+#band a{position:relative;color:var(--teal-d);font-weight:600;font-size:.95rem;text-decoration:none}
+#band a::after{content:"";position:absolute;left:0;right:0;bottom:-.25rem;height:.14rem;background:var(--teal-d);border-radius:1rem;transform:scaleX(0);transition:transform .25s}
+#band a:hover::after{transform:scaleX(1)}
+#how{display:flex;align-items:center;gap:.5rem;color:var(--teal-d);font-weight:600;font-size:.95rem}
+#how .q{width:1.6rem;height:1.6rem;border:.14rem solid var(--teal-d);border-radius:50%;display:grid;place-items:center;font-weight:700}
+#pop{position:absolute;right:calc(50vw - var(--hw) + 2.2rem);top:4.2rem;width:19rem;background:var(--cream);border-radius:1rem;padding:1.1rem 1.2rem;box-shadow:0 1rem 2rem rgba(0,0,0,.25);font-size:.9rem;transform-origin:90% 0;transform:scale(.8);opacity:0;pointer-events:none;transition:.3s var(--spring)}
+#pop.on{transform:none;opacity:1;pointer-events:auto}
+#pop h4{margin:0 0 .6rem;font:1.2rem "Lilita One";color:var(--teal)}
+#pop ol{margin:0;padding:0;list-style:none;counter-reset:s}
+#pop li{counter-increment:s;display:flex;gap:.6rem;align-items:center;margin:.45rem 0}
+#pop li::before{content:counter(s);flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+</style>
+</head>
+<body>
+<div id="counter"></div>
+
+<header id="band">
+  <nav>
+    <a href="#">Menu</a><a href="#">Build Your Poke Bowl</a><a href="#">Bowls</a><a href="#">Sides</a><a href="#">Drinks</a><a href="#">Help</a>
+  </nav>
+  <button id="how">How it works <span class="q">?</span></button>
+  <div id="pop">
+    <h4>How it works</h4>
+    <ol><li>Grab rice, then your toppings.</li><li>Pick up a bottle and drizzle.</li><li>Drop in a side, top it off, check out.</li></ol>
+  </div>
+</header>
+
+<style>
+.logo{position:absolute;left:2.2rem;top:5rem;height:4.6rem;width:auto;filter:drop-shadow(0 0 .35rem rgba(255,255,255,.75));z-index:3}
+.fresh{position:absolute;left:19.2rem;top:5.4rem;font:1.8rem/1 "Caveat Brush";color:var(--coral);rotate:-5deg;z-index:3}
+.stk{position:absolute;font-family:"Caveat Brush";white-space:nowrap;z-index:4}
+#s1{right:5rem;top:4.4rem;background:var(--teal);color:#fff;font-size:1.6rem;padding:.2rem .9rem;border-radius:.4rem;rotate:3deg;box-shadow:0 .3rem .6rem rgba(0,0,0,.25)}
+#s2{left:2rem;top:51.6rem;background:var(--coral);color:#fff;font-size:2.1rem;padding:.15rem 1.1rem;border-radius:.3rem;rotate:-3deg;box-shadow:0 .3rem .6rem rgba(0,0,0,.25);clip-path:polygon(2% 6%,98% 0,100% 92%,1% 100%)}
+#s3{right:2.4rem;top:50.4rem;color:var(--coral);font-size:2.4rem;rotate:-6deg;opacity:.85}
+
+/* intro */
+/* closed tray (clear lid printed with the FitLine logo) sits exactly over the open tray */
+#bxc{position:absolute;left:29.243rem;top:26.85rem;width:40.51rem;height:19.94rem;transition:transform .5s var(--spring),opacity .4s;z-index:9}
+#bxcIn{position:absolute;inset:0;transition:transform .35s var(--spring)}
+#bxc:hover #bxcIn{transform:translateY(-.5rem) rotate(-1deg)}
+#bowl.b{transform:none;transition:opacity .15s}
+body.open #bowl.b{transition-delay:.12s}
+#copy{position:absolute;left:7rem;top:17rem;width:23rem;transition:transform .5s,opacity .4s;z-index:5}
+#copy h1{margin:0 0 1rem;font:400 3.6rem/1 "Lilita One";color:var(--teal)}
+#copy p{margin:0;font-size:1.05rem;line-height:1.45;font-weight:500}
+#openBtn{position:absolute;left:50%;top:48.6rem;translate:-50% 0;background:var(--teal);color:#fff;font-weight:600;font-size:1.2rem;padding:.9rem 2rem;border-radius:3rem;box-shadow:0 .4rem 1rem rgba(13,106,110,.4);transition:transform .3s var(--spring),opacity .4s;z-index:5}
+#openBtn:hover{transform:translateY(-.2rem)}
+body.open #bxc{transform:translateY(-3rem) rotate(-4deg);opacity:0;pointer-events:none}
+body.open #copy{transform:translateX(-6rem);opacity:0;pointer-events:none}
+body.open #openBtn{opacity:0;pointer-events:none}
+
+/* builder elements spring in */
+.b{opacity:0;transform:translateY(30px) scale(.8);pointer-events:none;transition:transform .6s var(--spring),opacity .35s}
+body.open .b{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(var(--i)*50ms)}
+</style>
+
+<div id="scene">
+  <img class="logo" src="assets/fitline-logo.png" alt="FitLine">
+  <div class="fresh">Fresh bowls.<br>Better days.</div>
+
+  <div id="copy">
+    <h1>Good things come in bowls.</h1>
+    <p>A little rice, a lot of fresh. Build your bowl, sauce it up and grab a side.</p>
+  </div>
+  <div id="bxc"><div id="bxcIn">
+    <div class="sp" data-src="assets/tray-closed.webp" data-b="0,0,1400,689" data-iw="1400" data-ih="689"><i></i></div>
+  </div></div>
+  <button id="openBtn">Open for something fresh ↗</button>
+
+<style>
+/* pans */
+.pan{position:absolute;left:calc(var(--x)*1rem);top:calc(var(--y)*1rem);width:9.2rem;height:9.4rem;z-index:6}
+.pan .sp,.bot .sp,.side .sp{transition:transform .3s var(--spring)}
+.pan:hover .sp{transform:translateY(-5px) scale(1.03)}
+.tag{position:absolute;left:50%;bottom:-.3rem;translate:-50% 0;display:flex;align-items:center;gap:.3rem;white-space:nowrap;background:var(--teal);color:#fff;font-weight:600;font-size:.72rem;padding:.16rem .55rem .16rem .16rem;border-radius:2rem;box-shadow:0 .15rem .35rem rgba(0,0,0,.3);transition:background .3s}
+.tag .ic{width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.66rem}
+.tag em{font-style:normal;opacity:.85;font-weight:500}
+.pan.used .tag{background:var(--coral)}
+.tag.two{display:grid;grid-template:"i n" "i p"/auto auto;column-gap:.3rem;line-height:1.15;border-radius:.8rem}
+.tag.two .ic{grid-area:i}
+.tag.two em{grid-area:p}
+/* bottles */
+.bot{position:absolute;left:calc(var(--x)*1rem);top:4.4rem;width:5.6rem;height:16rem;z-index:7}
+.bot:hover .sp{transform:translateY(-6px) rotate(-3deg)}
+.bot.gone .sp{opacity:0}
+.bot .tag{bottom:-1.6rem;background:var(--cream);color:var(--ink);padding:.16rem .55rem}
+.bot .tag .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--coral)}
+.bot.used .tag{background:var(--teal);color:#fff}
+/* sides */
+.side{position:absolute;left:83.5rem;top:calc(var(--y)*1rem);width:11rem;height:12.4rem;z-index:6;transition:opacity .4s}
+.side:hover .sp{transform:translateY(-5px)}
+.side.dim .sp{opacity:.35}
+.side .tag{bottom:.2rem}
+/* box + bowl */
+/* bagasse tray in the middle of the counter; side spot next to it */
+#bowl,#comp{position:absolute;z-index:8}
+#bowl{left:29.5rem;top:27rem;width:40rem;height:19.66rem}
+#comp{left:70.2rem;top:29.5rem;width:11.5rem;height:13rem}
+#bowl .sp{transition:opacity .45s}
+#bowl .rice{opacity:0}
+#bowl.hasRice .rice{opacity:1}
+#bowlIn{position:absolute;inset:0;transform-origin:50% 90%}
+#bowlIn.squash{animation:squash .5s var(--spring)}
+@keyframes squash{30%{transform:scale(1.06,.93)}60%{transform:scale(.98,1.03)}}
+#bowl.glow .sp>i{filter:drop-shadow(0 10px 10px rgba(0,0,0,.35)) drop-shadow(0 0 1rem var(--coral))}
+#piles,#sauce,#garn{position:absolute;inset:0}
+#sauce{pointer-events:none;width:100%;height:100%}
+#garn{pointer-events:none}
+.pile{position:absolute;width:16.8%;aspect-ratio:1;translate:-50% -50%}
+.pile .sp>i{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.pile.drop .sp{animation:drop .55s var(--spring)}
+@keyframes drop{0%{transform:translateY(-40%) scale(1.25);opacity:.4}55%{transform:scale(1.08,.9);opacity:1}100%{transform:none}}
+.g{position:absolute;translate:-50% -50%;rotate:var(--r)}
+.g.s{width:.5%;aspect-ratio:1/1.9;border-radius:50%;background:#f7eed6;box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.g.n{width:1.4%;aspect-ratio:3.4/1;border-radius:1px;background:#121912;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.g.c{width:.8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#dff4ae 0 32%,#4d9a2e 36%);box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.g.fall{animation:fall .7s cubic-bezier(.3,.6,.4,1) backwards;animation-delay:var(--d)}
+@keyframes fall{0%{transform:translateY(var(--fy)) rotate(180deg);opacity:0}25%{opacity:1}80%{transform:translateY(3%) }100%{transform:none}}
+#comp{border-radius:.8rem;transition:box-shadow .25s}
+#comp.glow{box-shadow:inset 0 0 0 .18rem var(--coral),0 0 1rem rgba(242,118,106,.6)}
+#menuCard{position:absolute;left:12%;right:12%;top:22%;bottom:22%;background:var(--cream);border-radius:.4rem;rotate:-2deg;display:grid;place-content:center;text-align:center;font-family:"Caveat Brush";color:var(--coral);box-shadow:0 .25rem .5rem rgba(0,0,0,.2);transition:transform .6s,opacity .5s}
+#menuCard b{font-weight:400;font-size:2rem;line-height:1}
+#menuCard span{font-size:1rem;color:var(--teal)}
+#comp.full #menuCard{transform:rotate(220deg) scale(0);opacity:0}
+#sideIn{position:absolute;inset:5%}
+#sideIn.bounce{animation:sbounce .6s var(--spring)}
+@keyframes sbounce{0%{transform:translateY(-30%) scale(1.15);opacity:.3}60%{transform:scale(1.05,.94);opacity:1}}
+</style>
+
+  <!-- builder: pans, bottles, box, sides (rendered by script) -->
+  <div id="pans"></div>
+  <div id="bots"></div>
+  <div id="bowl" class="b" style="--i:12"><div id="bowlIn">
+    <div class="sp empty" data-src="assets/tray-empty.webp" data-b="0,0,1400,688" data-iw="1400" data-ih="688"><i></i></div>
+    <div class="sp rice" data-src="assets/tray-rice.webp" data-b="0,0,1400,688" data-iw="1400" data-ih="688"><i></i></div>
+    <div id="piles"></div>
+    <canvas id="sauce"></canvas>
+    <div id="garn"></div>
+  </div></div>
+  <div id="comp" class="b" style="--i:12">
+    <div id="menuCard"><b>Poke Bowl</b><span>Fresh ingredients · Big vibes</span></div>
+    <div id="sideIn"></div>
+  </div>
+  <div id="sides"></div>
+
+  <div id="s1" class="stk b" style="--i:16">Better together.</div>
+  <div id="s2" class="stk b" style="--i:17">Make it yours!</div>
+  <div id="s3" class="stk b" style="--i:18">FitLine!</div>
+
+<style>
+/* bottom bar */
+#bar{position:absolute;left:50%;top:51.2rem;translate:-50% 0;display:flex;align-items:center;gap:1.1rem;background:var(--cream);border-radius:3rem;padding:.45rem .5rem .45rem .6rem;box-shadow:0 .5rem 1.4rem rgba(0,0,0,.28);white-space:nowrap;z-index:12}
+.st{display:flex;align-items:center;gap:.45rem;font-weight:600;font-size:.85rem;padding:.3rem .7rem .3rem .3rem;border-radius:2rem;transition:background .3s}
+.st .n{width:1.6rem;height:1.6rem;border-radius:50%;border:.13rem solid var(--teal);color:var(--teal);display:grid;place-items:center;font-size:.8rem;font-weight:700;transition:.3s}
+.st.cur{background:var(--teal-l)}
+.st.done .n{background:var(--teal);color:#fff}
+#tot{font:700 1.15rem "Courier Prime";min-width:6.5rem;text-align:right}
+#top{background:var(--coral);color:#fff;font-weight:600;font-size:.95rem;padding:.6rem 1.2rem;border-radius:2rem;transition:.25s}
+#top:disabled{background:var(--coral-l);color:#fff;opacity:.9}
+#top:not(:disabled):hover{background:var(--coral-d);transform:translateY(-2px)}
+#undo{font-weight:600;font-size:.9rem;text-decoration:underline;text-underline-offset:.2rem;padding-right:.6rem}
+#toast{position:absolute;left:50%;top:47.4rem;translate:-50% 0;background:var(--teal);color:#fff;font-weight:600;font-size:.95rem;padding:.5rem 1.2rem;border-radius:2rem;box-shadow:0 .4rem 1rem rgba(0,0,0,.25);transform:translateY(.8rem) scale(.7);opacity:0;transition:transform .4s var(--spring),opacity .25s;z-index:13;white-space:nowrap;pointer-events:none}
+#toast.on{transform:none;opacity:1}
+</style>
+  <div id="bar" class="b" style="--i:19">
+    <div class="st" data-s="0"><span class="n">1</span>Choose base</div>
+    <div class="st" data-s="1"><span class="n">2</span>Add proteins</div>
+    <div class="st" data-s="2"><span class="n">3</span>Pick toppings</div>
+    <div class="st" data-s="3"><span class="n">4</span>Select sauce</div>
+    <span id="tot">0 SAR</span>
+    <button id="top" disabled>Top it off ↗</button>
+    <button id="undo">↺ Undo</button>
+  </div>
+  <div id="toast"></div>
+
+<style>
+/* receipt */
+#rcpt{position:absolute;left:2rem;top:10.4rem;width:19.5rem;background:var(--cream);padding:1.3rem 1.4rem 2rem;font:400 .92rem/1.5 "Courier Prime";color:var(--ink);rotate:-1.2deg;z-index:14;filter:drop-shadow(0 .6rem .8rem rgba(0,0,0,.3));transform:translateX(-28rem);opacity:0;transition:transform .6s var(--spring),opacity .3s;pointer-events:none;
+  -webkit-mask:radial-gradient(circle at 50% 100%,transparent .42rem,#000 .46rem) bottom/1.2rem 1.2rem repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - .55rem) no-repeat;
+  mask:radial-gradient(circle at 50% 100%,transparent .42rem,#000 .46rem) bottom/1.2rem 1.2rem repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - .55rem) no-repeat}
+#rcpt.on{transform:none;opacity:1;pointer-events:auto}
+#rcpt h3{margin:0;text-align:center;font:400 2rem/1 "Lilita One";color:var(--teal)}
+#rcpt .sub{margin:.3rem 0 0;text-align:center;font-size:.72rem;letter-spacing:.12em}
+#rcpt hr{border:0;border-top:.12rem dashed rgba(15,59,62,.35);margin:.8rem 0}
+#rl div{display:flex;justify-content:space-between;animation:print .25s ease-out}
+@keyframes print{from{opacity:0;transform:translateY(-.4rem)}}
+#rcpt .tt{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+#rcpt .tt b{font-size:1.5rem}
+#rcpt .rad{display:flex;gap:1.2rem;margin:.6rem 0 1rem;font-size:.85rem}
+#rcpt label{display:flex;align-items:center;gap:.35rem}
+#rcpt input{accent-color:var(--coral);width:.9rem;height:.9rem;margin:0}
+#chk{display:block;width:100%;background:var(--teal);color:#fff;font:600 1.05rem Fredoka;padding:.7rem;border-radius:2rem;box-shadow:0 .3rem .6rem rgba(13,106,110,.35);transition:.2s}
+#chk:hover{background:var(--teal-d)}
+#back{display:block;margin:.8rem auto 0;font-size:.82rem;text-decoration:underline}
+</style>
+  <div id="rcpt">
+    <h3>FITLINE</h3>
+    <p class="sub">ONE VERY GOOD BOWL</p>
+    <hr>
+    <div id="rl"></div>
+    <hr>
+    <div class="tt"><span>TOTAL</span><b id="rtot">0 SAR</b></div>
+    <div class="rad">
+      <label><input type="radio" name="mode" value="pick" checked> Pick up</label>
+      <label><input type="radio" name="mode" value="del"> Delivery +15 SAR</label>
+    </div>
+    <button id="chk">Checkout ↗</button>
+    <button id="back">← Back to building</button>
+  </div>
+</div>
+
+<style>
+/* checkout */
+#ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(15,59,62,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s}
+#ov.on{opacity:1;pointer-events:auto}
+.card{width:min(440px,90vw);background:var(--coral-l);border-radius:22px;padding:30px 30px 26px;rotate:-1deg;box-shadow:0 24px 60px rgba(0,0,0,.3);transform:scale(.7) translateY(40px);transition:transform .5s var(--spring)}
+#ov.on .card{transform:none}
+.card h2{margin:0 0 18px;font:400 38px/1 "Lilita One";color:var(--teal)}
+.card label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+.card input,.card select{display:block;width:100%;margin-top:5px;font:500 16px Fredoka;color:var(--ink);background:#fff;border:2px solid transparent;border-radius:12px;padding:11px 13px;outline:0}
+.card input:focus,.card select:focus{border-color:var(--teal)}
+.card .ct{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0;font-weight:600}
+.card .ct b{font:700 26px "Courier Prime"}
+.card .go{display:block;width:100%;background:var(--coral);color:#fff;font:600 18px Fredoka;padding:14px;border-radius:30px;transition:.2s}
+.card .go:hover{background:var(--coral-d)}
+#f2{text-align:center}
+#f2 svg{width:96px;height:96px;margin:6px auto 14px;display:block}
+#f2 circle{fill:var(--teal);transform-origin:center;animation:pop .5s var(--spring)}
+#f2 path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:tick .45s .3s forwards}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes tick{to{stroke-dashoffset:0}}
+#f2 p{margin:0 0 20px;font-weight:500}
+
+/* glove + held */
+#held,#fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none}
+.hw{position:absolute}
+.hw .sp>i{filter:drop-shadow(0 22px 18px rgba(0,0,0,.4))}
+#glove{position:fixed;left:0;top:0;width:58px;height:62px;z-index:70;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));will-change:transform}
+#glove svg{position:absolute;inset:0;display:none}
+#glove[data-s=open] .open,#glove[data-s=point] .point,#glove[data-s=grab] .grab{display:block}
+#glove path,#glove rect,#glove ellipse{fill:#f2766a;stroke:#a8392f;stroke-width:2.2;stroke-linejoin:round}
+#glove .cf{fill:#e05d50}
+#glove .ln{fill:none}
+
+/* ===== phone portrait: tall 9:16 scene ===== */
+@media (max-aspect-ratio:1/1){
+:root{--hw:25rem;--hh:44.445rem}
+html{font-size:calc(min(100vw,56.25vh)/50);font-size:calc(min(100vw,56.25dvh)/50)}
+#band nav a:not(:first-child){display:none}
+#band a,#how{font-size:1.3rem}
+#how .q{width:2.1rem;height:2.1rem}
+#pop{width:32rem;font-size:1.35rem;top:4.4rem;padding:1.6rem}
+#pop h4{font-size:1.8rem}
+#pop li::before{width:2.1rem;height:2.1rem;font-size:1.1rem}
+.logo{left:2rem;top:5rem;height:3.4rem}
+.fresh{left:14.4rem;top:5.2rem;font-size:1.5rem}
+#s1,#s3{display:none}
+#s2{left:2.4rem;top:13.4rem;font-size:2.2rem}
+#bxc{left:7.529rem;top:27.871rem;width:34.94rem;height:17.195rem}
+#copy{left:4rem;top:52rem;width:42rem;text-align:center}
+#copy h1{font-size:3.4rem}
+#copy p{font-size:1.45rem}
+body.open #copy{transform:translateY(3rem)}
+#openBtn{top:68rem;font-size:1.6rem;padding:1.1rem 2.4rem;white-space:nowrap}
+.pan{left:calc(var(--mx)*1rem);top:calc(var(--my)*1rem);width:11.2rem;height:10.6rem}
+.tag{font-size:1rem;gap:.35rem;padding:.25rem .7rem .25rem .25rem}
+.tag .ic{width:1.7rem;height:1.7rem;font-size:1rem}
+.pan .tag{display:grid;grid-template:"i n" "i p"/auto auto;column-gap:.4rem;line-height:1.1;border-radius:1rem;bottom:-.6rem}
+.pan .tag .ic{grid-area:i}
+.pan .tag em{grid-area:p}
+.bot{left:calc(var(--mx)*1rem);top:4.6rem;width:6.5rem;height:14.5rem}
+.bot .tag{bottom:-2.3rem;font-size:.95rem;padding:.25rem .6rem}
+.bot .tag em{display:none}
+.side{left:calc(var(--mx)*1rem);top:75.8rem;width:13rem;height:7.8rem}
+.side .tag{bottom:-.6rem}
+/* intro: tray centered; after opening it slides left to make room for the side spot */
+#bowl{left:7.75rem;top:28rem;width:34.5rem;height:16.95rem}
+body.open #bowl.b{left:1.5rem;transition:opacity .15s .12s,left .6s cubic-bezier(.5,0,.2,1) .6s}
+#comp{left:36.8rem;top:29rem;width:12rem;height:12.5rem}
+#menuCard b{font-size:1.9rem}
+#menuCard span{font-size:1rem}
+#bar{top:85rem;gap:.8rem;padding:.55rem .7rem}
+.st{font-size:0;padding:0;gap:0}
+.st .n{width:2.6rem;height:2.6rem;font-size:1.2rem;border-width:.18rem}
+.st.cur{background:none}
+.st.cur .n{box-shadow:0 0 0 .35rem var(--teal-l)}
+#tot{font-size:1.7rem;min-width:7.4rem}
+#top{font-size:1.4rem;padding:.8rem 1.3rem}
+#undo{font-size:1.3rem;padding-right:.5rem}
+#toast{top:79.4rem;font-size:1.4rem;padding:.7rem 1.6rem}
+#rcpt{left:5rem;top:20rem;width:40rem;font-size:1.35rem;padding:2rem 2.2rem 3rem;transform:translateY(75rem)}
+#rcpt h3{font-size:2.8rem}
+#rcpt .sub{font-size:1rem}
+#rcpt .tt b{font-size:2.2rem}
+#rcpt .rad{font-size:1.3rem;gap:1.8rem}
+#rcpt input{width:1.4rem;height:1.4rem}
+#chk{font-size:1.6rem;padding:1rem}
+#back{font-size:1.3rem}
+}
+</style>
+<div id="ov">
+  <form class="card" id="cform">
+    <div id="f1">
+      <h2>Good food.<br>Coming your way.</h2>
+      <label>Your name<input id="nm" autocomplete="name"></label>
+      <label>Phone<input id="ph" inputmode="tel" autocomplete="tel"></label>
+      <label><span id="locL">Pick up at</span><select id="loc"></select></label>
+      <div class="ct"><span>Total</span><b id="ctot">0 SAR</b></div>
+      <button class="go" type="submit">Place my order ↗</button>
+    </div>
+    <div id="f2" hidden>
+      <svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M29 49l13 13 26-27"/></svg>
+      <h2>Order #PP-2481</h2>
+      <p>Your bowl is on its way.</p>
+      <button class="go" type="button" id="again">Build another bowl</button>
+    </div>
+  </form>
+</div>
+
+<div id="held"></div>
+<div id="fly"></div>
+<div id="glove" data-s="open">
+  <svg class="open" viewBox="0 0 58 62">
+    <rect x="3" y="27" width="10" height="21" rx="5" transform="rotate(-32 8 37)"/>
+    <rect x="13" y="7" width="8.5" height="26" rx="4.25"/>
+    <rect x="21.5" y="2" width="8.5" height="28" rx="4.25"/>
+    <rect x="30" y="4" width="8.5" height="27" rx="4.25"/>
+    <rect x="38.5" y="10" width="8" height="22" rx="4"/>
+    <rect x="12" y="23" width="35" height="28" rx="11"/>
+    <rect class="cf" x="16" y="48" width="27" height="11" rx="3"/>
+  </svg>
+  <svg class="point" viewBox="0 0 58 62">
+    <rect x="20" y="1" width="11" height="31" rx="5.5"/>
+    <rect x="12" y="22" width="35" height="29" rx="11"/>
+    <rect x="30" y="21" width="9" height="13" rx="4.5"/>
+    <rect x="38" y="24" width="8.5" height="13" rx="4.25"/>
+    <ellipse cx="13" cy="37" rx="6" ry="9.5" transform="rotate(-20 13 37)"/>
+    <rect class="cf" x="16" y="48" width="27" height="11" rx="3"/>
+  </svg>
+  <svg class="grab" viewBox="0 0 58 62">
+    <rect x="10" y="16" width="38" height="34" rx="13"/>
+    <path class="ln" d="M20 18v9M29 17v10M38 18v9"/>
+    <rect x="12" y="29" width="24" height="9" rx="4.5"/>
+    <rect class="cf" x="16" y="47" width="27" height="11" rx="3"/>
+  </svg>
+</div>
+
+<script>
+{
+/* ---------- assets ---------- */
+const CDN='https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+const H=(f,w)=>'https://images.higgs.ai/?default=1&output=webp&url='+encodeURIComponent(CDN+f)+'&w='+w+'&q=86';
+const IMG={
+  bg:H('hf_20261114_042539_bee90308-05ef-4b87-a91f-6b86c7e02f94.png',2400),
+  tr:H('hf_20261114_042539_ad6880ac-f262-4716-90ed-24c287232feb.png',1500),
+  pl:H('hf_20261114_042538_7987a8aa-885b-4db2-a664-50e7ee9fb13f.png',1500),
+  bw:H('hf_20261114_042538_efc215bc-128e-481e-a1e2-3d026dd6ab81.png',1500),
+  bt:H('hf_20261114_042538_a703fa03-9bb4-49d9-be23-1bde093c65c4.png',1500),
+  sd:H('hf_20261114_042538_c8c2be5c-8263-42df-b8b8-08a5f89d3532.png',1500)
+};
+Object.values(IMG).forEach(u=>{const im=new Image();im.src=u});
+document.getElementById('counter').style.backgroundImage=`url("${IMG.bg}")`;
+
+/* ---------- data ---------- */
+const ING=[
+  {k:'rice',n:'Sushi rice',p:10,unit:50,max:3,e:'🍚',tr:[1539,687,2020,1204],pl:[1569,742,2000,1207]},
+  {k:'salmon',n:'Grilled salmon',p:12,e:'🍣',unit:50,max:5,pileW:54,trImg:{src:'assets/salmon-pan.webp',w:760,h:665},plImg:{src:'assets/salmon-piece.webp',w:640,h:301},pro:1},
+  {k:'biryani',n:'Biryani chicken',p:12,e:'🍗',unit:100,max:3,pileW:64,trImg:{src:'assets/biryani-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/biryani-portion.webp',w:640,h:633},pro:1},
+  {k:'masala',n:'Chicken masala',p:12,e:'🍛',unit:100,max:3,pileW:64,trImg:{src:'assets/masala-pan.webp',w:760,h:758,sc:.96},plImg:{src:'assets/masala-portion.webp',w:640,h:636},pro:1},
+  {k:'edamame',n:'Edamame',p:3,e:'🫛',tr:[1536,149,1998,631],pl:[1548,193,1982,646]},
+  {k:'cucumber',n:'Cucumber',p:3,e:'🥒',tr:[33,687,508,1203],pl:[45,740,497,1214]},
+  {k:'mango',n:'Mango',p:4,e:'🥭',tr:[535,689,1009,1201],pl:[557,744,992,1214]},
+  {k:'seaweed',n:'Seaweed salad',p:3,e:'🌿',tr:[1044,687,1519,1198],pl:[1057,740,1501,1217]}
+];
+const SAUCE=[
+  {k:'shoyu',n:'Shoyu',c:'#3a1c0e',b:[302,104,691,1222],x:31,mx:24.5},
+  {k:'mayo',n:'Spicy mayo',c:'#ee8a3a',b:[826,102,1222,1221],x:38,mx:32.5},
+  {k:'ponzu',n:'Ponzu',c:'#e9dcae',b:[1354,107,1746,1218],x:45,mx:40.5}
+];
+const SIDES=[
+  {k:'miso',n:'Miso soup',p:9,b:[26,323,619,1033],t:8.2,mx:3},
+  {k:'gyoza',n:'Gyoza',p:15,b:[628,447,1458,1037],t:21.8,mx:18.5},
+  {k:'crackers',n:'Prawn crackers',p:13,b:[1457,304,2036,1048],t:35.4,mx:34}
+];
+const ingBy=k=>ING.find(i=>i.k===k), sauceBy=k=>SAUCE.find(s=>s.k===k), sideBy=k=>SIDES.find(s=>s.k===k);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const money=v=>Math.round(v)+' SAR';
+const DELIVERY=15;
+const spr=(s,b,cls='')=>typeof s==='object'
+  ?`<div class="sp ${cls}" data-src="${s.src}" data-b="0,0,${s.w},${s.h}" data-iw="${s.w}" data-ih="${s.h}" data-sc="${s.sc||1}"><i></i></div>`
+  :`<div class="sp ${cls}" data-s="${s}" data-b="${b.join(',')}"><i></i></div>`;
+/* an ingredient can use its own image file instead of a cell of the shared sheet */
+const panSpr=g=>g.trImg?spr(g.trImg):spr('tr',g.tr);
+const bowlSpr=g=>g.plImg?spr(g.plImg):spr('pl',g.pl);
+const tagPrice=g=>g.k==='rice'?`${money(g.p)} / ${g.unit} g`:g.unit?`+${money(g.p)} / ${g.unit} g`:'+'+money(g.p);
+
+/* ---------- build builder DOM ---------- */
+let idx=0;
+$('#pans').innerHTML=ING.map((g,i)=>`<div class="pan b" data-kind="ing" data-k="${g.k}" style="--x:${i%2?12.4:2.4};--y:${[11.8,21.4,31,40.6][i>>1]};--mx:${[1.4,13.6,25.8,38][i%4]};--my:${[51.4,64][i>>2]};--i:${idx++}">${panSpr(g)}<div class="tag${g.unit?' two':''}"><span class="ic">${g.e}</span>${g.n} <em>${tagPrice(g)}</em></div></div>`).join('');
+$('#bots').innerHTML=SAUCE.map(s=>`<div class="bot b" data-kind="sauce" data-k="${s.k}" style="--x:${s.x};--mx:${s.mx};--i:${idx++}">${spr('bt',s.b)}<div class="tag"><span class="dot"></span>${s.n} <em>${money(0)}</em></div></div>`).join('');
+$('#sides').innerHTML=SIDES.map(s=>`<div class="side b" data-kind="side" data-k="${s.k}" style="--y:${s.t};--mx:${s.mx};--i:${13+SIDES.indexOf(s)}">${spr('sd',s.b)}<div class="tag">${s.n} <em>${money(s.p)}</em></div></div>`).join('');
+
+/* ---------- sprite fitting (contain-fit, never clip) ---------- */
+function fit(sp){
+  const b=sp.dataset.b.split(',').map(Number),W=sp.clientWidth,Hh=sp.clientHeight;
+  if(!W||!Hh)return;
+  const iw=+sp.dataset.iw||2048,ih=+sp.dataset.ih||1360,url=sp.dataset.src||IMG[sp.dataset.s];
+  const bw=b[2]-b[0],bh=b[3]-b[1],k=Math.min(W/bw,Hh/bh)*(+sp.dataset.sc||1),i=sp.firstElementChild;
+  Object.assign(i.style,{width:bw*k+'px',height:bh*k+'px',marginLeft:(W-bw*k)/2+'px',marginTop:(Hh-bh*k)/2+'px',
+    backgroundImage:`url("${url}")`,backgroundSize:`${iw*k}px ${ih*k}px`,backgroundPosition:`${-b[0]*k}px ${-b[1]*k}px`});
+  sp.k=k;
+}
+const fitIn=root=>root.querySelectorAll('.sp').forEach(fit);
+
+/* ---------- layout ---------- */
+const G={}, S=.4; // S: size of toppings relative to the tray (they were sized for a smaller bowl)
+function layout(){
+  const b=$('#bowl');
+  G.bw=b.clientWidth;G.bh=b.clientHeight;G.ref=G.bw*S;
+  fitIn(document);
+  const c=$('#sauce'),d=Math.min(devicePixelRatio||1,2);
+  c.width=Math.round(G.bw*d);c.height=Math.round(G.bh*d);
+  drawSauce();
+}
+
+/* ---------- state ---------- */
+const fresh=()=>({rice:0,piles:[],strokes:[],side:null,topped:false,receipt:false,garnish:[]});
+let st=fresh(), hist=[], mode='pick', pid=1, newPile=null, newSide=false, newGarn=false;
+const save=()=>{hist.push(JSON.stringify(st));if(hist.length>80)hist.shift()};
+function undo(){
+  if(H0||!hist.length)return;
+  st=JSON.parse(hist.pop());newPile=null;newSide=false;newGarn=false;render();
+}
+const total=()=>(st.rice||0)*ingBy('rice').p+st.piles.reduce((a,p)=>a+ingBy(p.k).p,0)+(st.side?sideBy(st.side).p:0)+(st.receipt&&mode==='del'?DELIVERY:0);
+
+/* ---------- toast ---------- */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+
+/* ---------- count-up ---------- */
+function count(el,to){
+  const from=parseFloat(el.dataset.v||0),t0=performance.now();el.dataset.v=to;
+  cancelAnimationFrame(el.raf);
+  const step=t=>{const p=Math.min((t-t0)/450,1),e=1-(1-p)**3;el.textContent=money(from+(to-from)*e);if(p<1)el.raf=requestAnimationFrame(step)};
+  el.raf=requestAnimationFrame(step);
+}
+
+/* ---------- sauce canvas ---------- */
+/* rice surface inside the tray: a rounded rectangle (superellipse), as fractions of the tray box */
+const RX=.5,RY=.45,RRX=.40,RRY=.28;
+const n4=(u,v)=>Math.sqrt(Math.sqrt(u**4+v**4));
+function drawSauce(){
+  const c=$('#sauce'),x=c.getContext('2d'),W=c.width,Hh=c.height;
+  x.clearRect(0,0,W,Hh);x.save();
+  x.beginPath();x.roundRect?x.roundRect((RX-RRX)*W,(RY-RRY)*Hh,2*RRX*W,2*RRY*Hh,RRY*Hh*.8):x.ellipse(RX*W,RY*Hh,RRX*W,RRY*Hh,0,0,Math.PI*2);x.clip();
+  x.lineCap='round';x.lineJoin='round';
+  const lw=W*.042*S;
+  for(const s of st.strokes){
+    if(s.pts.length<2)continue;
+    const path=(ox,oy)=>{x.beginPath();s.pts.forEach(([px,py],i)=>i?x.lineTo(px*W+ox,py*Hh+oy):x.moveTo(px*W+ox,py*Hh+oy))};
+    path(0,lw*.12);x.strokeStyle='rgba(30,12,4,.45)';x.lineWidth=lw*1.2;x.stroke();
+    path(0,0);x.strokeStyle=s.c;x.lineWidth=lw;x.stroke();
+    path(-lw*.16,-lw*.18);x.strokeStyle='rgba(255,255,255,.38)';x.lineWidth=lw*.28;x.stroke();
+  }
+  x.restore();
+}
+
+/* ---------- rice fill level ----------
+   50 g covers about half of the tray, 100 g about two thirds (room left for the other ingredients),
+   150 g fills it. The rice layer is masked with a soft, uneven edge so it reads like a scoop of rice. */
+const RICE_EDGE=[0,.50,.67,1]; // right edge of the rice, as a fraction of the tray image width
+function riceMaskSVG(f,seed){
+  let r=seed*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  const X=f*100,pts=[];
+  for(let y=-4;y<=104;y+=4)pts.push(`${(X+1.4*Math.sin(y*.45+seed)+.9*Math.sin(y*1.3+seed*2)+ (rnd()-.5)*1.2).toFixed(2)},${y}`);
+  let dots='';for(let i=0;i<22;i++)dots+=`<ellipse cx='${(X+.6+rnd()*2.6).toFixed(2)}' cy='${(6+rnd()*88).toFixed(2)}' rx='${(.35+rnd()*.4).toFixed(2)}' ry='${(.8+rnd()*.9).toFixed(2)}'/>`;
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><filter id='b'><feGaussianBlur stdDeviation='.45'/></filter><g filter='url(#b)' fill='#000'><path d='M-2,-4 L${pts.join(' L')} L-2,104 Z'/>${dots}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+function setRiceFill(n){
+  const el=$('#bowl .rice'),f=RICE_EDGE[Math.min(n,3)];
+  const m=f>=1||!n?'none':riceMaskSVG(f,n);
+  el.style.webkitMaskImage=m;el.style.maskImage=m;
+  el.style.webkitMaskSize=el.style.maskSize='100% 100%';
+  el.style.webkitMaskRepeat=el.style.maskRepeat='no-repeat';
+}
+
+/* ---------- render ---------- */
+let shownSide=null, rcptOn=false;
+function render(){
+  const bowl=$('#bowl');
+  bowl.classList.toggle('hasRice',!!st.rice);
+  setRiceFill(st.rice||0);
+  // piles
+  const sorted=[...st.piles].sort((a,b)=>a.y-b.y);
+  $('#piles').innerHTML=sorted.map(p=>`<div class="pile${p.id===newPile?' drop':''}" data-id="${p.id}" style="left:${p.x*100}%;top:${p.y*100}%;rotate:${p.r||0}deg${ingBy(p.k).pileW?`;width:${ingBy(p.k).pileW*S}%`:''}">${bowlSpr(ingBy(p.k))}</div>`).join('');
+  fitIn($('#piles'));newPile=null;
+  drawSauce();
+  // garnish
+  $('#garn').innerHTML=st.garnish.map(g=>`<i class="g ${g.t}${newGarn?' fall':''}" style="left:${g.x*100}%;top:${g.y*100}%;--r:${g.r}deg;--d:${g.d}ms;--fy:-${G.bh*1.2}px"></i>`).join('');
+  newGarn=false;
+  // side
+  const comp=$('#comp');
+  comp.classList.toggle('full',!!st.side);
+  if(st.side!==shownSide){
+    $('#sideIn').innerHTML=st.side?spr('sd',sideBy(st.side).b):'';
+    fitIn($('#sideIn'));
+    if(st.side&&newSide){const s=$('#sideIn');s.classList.remove('bounce');void s.offsetWidth;s.classList.add('bounce')}
+    shownSide=st.side;
+  }
+  newSide=false;
+  $$('.side').forEach(e=>e.classList.toggle('dim',e.dataset.k===st.side));
+  // tags
+  $$('.pan').forEach(e=>e.classList.toggle('used',e.dataset.k==='rice'?!!st.rice:st.piles.some(p=>p.k===e.dataset.k)));
+  $$('.bot').forEach(e=>e.classList.toggle('used',st.strokes.some(s=>s.k===e.dataset.k)));
+  // steps
+  const done=[!!st.rice,st.piles.some(p=>ingBy(p.k).pro),st.piles.some(p=>!ingBy(p.k).pro),st.strokes.length>0];
+  const cur=done.indexOf(false);
+  $$('.st').forEach((e,i)=>{e.classList.toggle('done',done[i]);e.classList.toggle('cur',i===cur);e.querySelector('.n').textContent=done[i]?'✓':i+1});
+  count($('#tot'),total());
+  $('#top').disabled=!(st.rice&&st.piles.length&&!st.topped);
+  // receipt
+  if(st.receipt&&!rcptOn)showReceipt();
+  else if(!st.receipt&&rcptOn){$('#rcpt').classList.remove('on');rcptOn=false}
+  else if(rcptOn)count($('#rtot'),total());
+}
+
+/* ---------- receipt ---------- */
+let printT=[];
+function showReceipt(){
+  rcptOn=true;
+  printT.forEach(clearTimeout);printT=[];
+  const lines=[[`Sushi rice ${st.rice*ingBy('rice').unit} g`,money(st.rice*ingBy('rice').p)]],done={};
+  st.piles.forEach(p=>{
+    const g=ingBy(p.k);
+    if(!g.unit)return lines.push([g.n,money(g.p)]);
+    if(done[p.k])return;done[p.k]=1;
+    const c=st.piles.filter(q=>q.k===p.k).length;
+    lines.push([`${g.n} ${c*g.unit} g`,money(c*g.p)]);
+  });
+  [...new Set(st.strokes.map(s=>s.k))].forEach(k=>lines.push([sauceBy(k).n,'ON US']));
+  if(st.side)lines.push([sideBy(st.side).n,money(sideBy(st.side).p)]);
+  const rl=$('#rl'),rt=$('#rtot');rl.innerHTML='';rt.dataset.v=0;rt.textContent=money(0);
+  $('#rcpt').classList.add('on');
+  lines.forEach((l,i)=>printT.push(setTimeout(()=>{const d=document.createElement('div');d.innerHTML=`<span></span><span></span>`;d.children[0].textContent=l[0];d.children[1].textContent=l[1];rl.appendChild(d)},300+110*i)));
+  printT.push(setTimeout(()=>count(rt,total()),300+110*lines.length));
+}
+
+/* ---------- geometry helpers ---------- */
+const P={x:-200,y:-200,down:false};
+/* on touch, a held bottle pours ~2 finger-widths above the finger so the sauce stays visible */
+const TOUCH_LIFT=72;
+const AIM=()=>H0&&H0.kind==='sauce'&&P.touch?{x:P.x,y:P.y-TOUCH_LIFT}:{x:P.x,y:P.y};
+const rectOf=el=>el.getBoundingClientRect();
+const inRect=(r,x,y,pad=0)=>x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
+const bowlNorm=(x,y)=>{const r=rectOf($('#bowl'));return[(x-r.left)/r.width,(y-r.top)/r.height]};
+const inRice=(x,y)=>{const[nx,ny]=bowlNorm(x,y);return n4((nx-RX)/RRX,(ny-RY)/RRY)<=1};
+const overBowl=(x,y)=>inRect(rectOf($('#bowl')),x,y);
+const overComp=(x,y)=>inRect(rectOf($('#comp')),x,y,10);
+
+/* ---------- holding ---------- */
+let H0=null; // current held item
+function pick(t){
+  const kind=t.dataset.kind,k=t.dataset.k;
+  if(st.topped)return;
+  if(kind==='sauce'&&!st.rice){toast('Start with sushi rice!');return}
+  const src=t.querySelector('.sp'),srcIm=src.firstElementChild;
+  let w,h,sheet,box,left,top,origin='50% 50%',rot=0;
+  if(kind==='ing'){w=h=G.ref*.38*((ingBy(k).pileW||42)/42);sheet='pl';box=ingBy(k).pl;left=-w/2;top=-h/2+h*.12;rot=-8}
+  else if(kind==='side'){w=src.clientWidth*.8;h=src.clientHeight*.8;sheet='sd';box=sideBy(k).b;left=-w/2;top=-h/2+h*.18}
+  else{w=srcIm.offsetWidth;h=srcIm.offsetHeight;sheet='bt';box=sauceBy(k).b;left=-w/2;top=0;origin='50% 0';t.classList.add('gone')}
+  const wrap=document.createElement('div');
+  wrap.className='hw';
+  wrap.innerHTML=kind==='ing'?bowlSpr(ingBy(k)):spr(sheet,box);
+  Object.assign(wrap.style,{width:w+'px',height:h+'px',left:left+'px',top:top+'px',transformOrigin:origin,transform:`rotate(${rot}deg)`});
+  $('#held').appendChild(wrap);fit(wrap.firstElementChild);
+  H0={kind,k,t,wrap,w,h,left,top,rot,sx:P.x,sy:P.y,press:true,dragged:false,pour:false,theta:0,tgt:-130};
+}
+function detach(){
+  const a=AIM(),h=H0,w=h.wrap;H0=null;
+  w.style.left=a.x+h.left+'px';w.style.top=a.y+h.top+'px';
+  $('#fly').appendChild(w);
+  $('#bowl').classList.remove('glow');$('#comp').classList.remove('glow');
+  return h;
+}
+function returnHeld(){
+  if(!H0)return;
+  const h=detach(),w=h.wrap,tr=rectOf(h.t.querySelector('.sp>i'));
+  const L=parseFloat(w.style.left),T=parseFloat(w.style.top);
+  let a;
+  if(h.kind==='sauce'){
+    a=w.animate([{transform:`translate(0,0) rotate(${h.theta}deg)`},{transform:`translate(${tr.left-L}px,${tr.top-T}px) rotate(0deg)`}],{duration:650,easing:'cubic-bezier(.34,1.4,.64,1)',fill:'forwards'});
+    a.onfinish=()=>{h.t.classList.remove('gone');w.remove()};
+  }else{
+    const dx=tr.left+tr.width/2-(L+h.w/2),dy=tr.top+tr.height/2-(T+h.h/2),sc=h.kind==='side'?tr.width/h.w:Math.min(tr.width/h.w,tr.height/h.h)*.6;
+    a=w.animate([{transform:`rotate(${h.rot}deg)`,opacity:1},{opacity:1,offset:.8},{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:0}],{duration:480,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+    a.onfinish=()=>w.remove();
+  }
+}
+function vanishHeld(){const h=detach();h.wrap.remove();return h}
+
+function drop(){
+  const h=H0,x=P.x,y=P.y;
+  if(h.kind==='ing'){
+    if(!overBowl(x,y))return returnHeld();
+    if(h.k==='rice'){
+      const R=ingBy('rice');
+      if(st.rice>=R.max){returnHeld();return toast(`Max ${R.max*R.unit} g of sushi rice.`)}
+      vanishHeld();save();st.rice=(st.rice||0)+1;render();
+      const b=$('#bowlIn');b.classList.remove('squash');void b.offsetWidth;b.classList.add('squash');
+      return toast(`Sushi rice ${st.rice*ingBy('rice').unit} g.`);
+    }
+    if(!st.rice){returnHeld();return toast('Start with sushi rice!')}
+    const g=ingBy(h.k),have=st.piles.filter(q=>q.k===h.k).length;
+    if(g.max&&have>=g.max){returnHeld();return toast(`Max ${g.max*g.unit} g of ${g.n.toLowerCase()}.`)}
+    if(st.piles.length>=8)return returnHeld();
+    let[nx,ny]=bowlNorm(x,y),u=(nx-RX)/RRX,v=(ny-RY)/RRY;
+    const clamp=()=>{const r=n4(u,v);if(r>.78){u*=.78/r;v*=.78/r}};
+    clamp();
+    for(let it=0;it<40;it++){
+      let moved=false;
+      for(const p of st.piles){
+        const pu=(p.x-RX)/RRX,pv=(p.y-RY)/RRY,dx=u-pu,dy=v-pv,d=Math.hypot(dx,dy);
+        if(d<.38){const a=d<1e-4?Math.random()*6.28:Math.atan2(dy,dx),m=(.38-d)*.6+.01;u+=Math.cos(a)*m;v+=Math.sin(a)*m;moved=true}
+      }
+      clamp();if(!moved)break;
+    }
+    vanishHeld();save();
+    const p={id:pid++,k:h.k,x:RX+u*RRX,y:RY+v*RRY};
+    if(g.unit)p.r=Math.round(Math.random()*60-30);
+    st.piles.push(p);newPile=p.id;render();
+    return toast(g.unit?`${g.n} ${(have+1)*g.unit} g.`:g.n+' added.');
+  }
+  if(h.kind==='side'){
+    if(!overComp(x,y)){returnHeld();return toast('Drop it in the side spot!')}
+    vanishHeld();save();st.side=h.k;newSide=true;render();
+    return toast(sideBy(h.k).n+' on the side.');
+  }
+}
+
+/* sauce pouring */
+function startPour(){
+  const h=H0;h.pour=true;h.tgt=-158;save();
+  h.stroke={k:h.k,c:sauceBy(h.k).c,pts:[]};st.strokes.push(h.stroke);
+}
+function pourMove(){
+  const h=H0;
+  const a=AIM();
+  if(!h.pour&&P.down&&inRice(a.x,a.y))startPour();
+  if(!h.pour)return;
+  const[nx,ny]=bowlNorm(a.x,a.y),pts=h.stroke.pts,l=pts[pts.length-1];
+  if(!l||Math.hypot(nx-l[0],ny-l[1])>.006){pts.push([+nx.toFixed(4),+ny.toFixed(4)]);drawSauce()}
+}
+function endPour(){
+  const h=H0;h.pour=false;h.tgt=-130;
+  if(h.stroke.pts.length<4){st.strokes.pop();hist.pop();drawSauce()}
+  else{render();toast(sauceBy(h.k).n+' on top.')}
+}
+
+/* pile click → back to its pan */
+function removePile(id){
+  const p=st.piles.find(q=>q.id==id);if(!p)return;
+  const el=$(`.pile[data-id="${id}"] .sp>i`),r=rectOf(el),pan=rectOf($(`.pan[data-k="${p.k}"] .sp>i`));
+  const w=document.createElement('div');w.className='hw';w.innerHTML=bowlSpr(ingBy(p.k));
+  Object.assign(w.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  $('#fly').appendChild(w);fit(w.firstElementChild);
+  w.animate([{transform:'none',opacity:1},{transform:`translate(${pan.left+pan.width/2-r.left-r.width/2}px,${pan.top+pan.height/2-r.top-r.height/2}px) scale(.6)`,opacity:0}],{duration:520,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}).onfinish=()=>w.remove();
+  save();st.piles=st.piles.filter(q=>q!==p);render();
+  toast(ingBy(p.k).n+' removed.');
+}
+
+/* ---------- pointer ---------- */
+const isOpen=()=>document.body.classList.contains('open')&&!$('#ov').classList.contains('on');
+addEventListener('pointerdown',e=>{
+  P.x=e.clientX;P.y=e.clientY;P.down=true;P.touch=e.pointerType==='touch';
+  if(!$('#how').contains(e.target)&&!$('#pop').contains(e.target))$('#pop').classList.remove('on');
+  if(H0){
+    if(H0.kind==='sauce'){const a=AIM();if(inRice(a.x,a.y))startPour();else H0.cancel=true}
+    else H0.pendingDrop=true;
+    e.preventDefault();return;
+  }
+  if(!isOpen())return;
+  const pl=e.target.closest('.pile');
+  if(pl){removePile(pl.dataset.id);return}
+  const t=e.target.closest('[data-kind]');
+  if(t){e.preventDefault();pick(t)}
+});
+addEventListener('pointermove',e=>{
+  P.x=e.clientX;P.y=e.clientY;P.touch=e.pointerType==='touch';
+  if(H0){
+    if(P.down&&Math.hypot(P.x-H0.sx,P.y-H0.sy)>6)H0.dragged=true;
+    if(H0.kind==='sauce')pourMove();
+    $('#bowl').classList.toggle('glow',H0.kind==='ing'&&overBowl(P.x,P.y));
+    $('#comp').classList.toggle('glow',H0.kind==='side'&&overComp(P.x,P.y));
+  }
+  gloveTarget=e.target;
+});
+addEventListener('pointerup',()=>{
+  P.down=false;
+  const h=H0;if(!h)return;
+  if(h.kind==='sauce'){
+    if(h.pour){endPour();returnHeld()}
+    else if(h.cancel)returnHeld();
+    else if(h.press&&h.dragged)returnHeld();
+    if(H0)H0.press=false;
+    return;
+  }
+  if(h.press){h.press=false;if(h.dragged)drop();return}
+  if(h.pendingDrop)drop();
+});
+addEventListener('pointercancel',()=>{P.down=false;if(H0){if(H0.pour)endPour();returnHeld()}});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(H0){if(H0.pour)endPour();returnHeld()}else if($('#ov').classList.contains('on'))closeOv()}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.target.closest('input,select')){e.preventDefault();undo()}
+});
+
+/* ---------- glove loop ---------- */
+const glove=$('#glove');
+const HOT={open:[29,22],point:[25.5,2],grab:[29,30]};
+let gloveTarget=null;
+const POINTY='button,a,input,select,label,.pan,.bot,.side,.pile,#bxc,#how';
+function loop(){
+  const a=AIM();
+  let s='open',gx=P.x,gy=P.y;
+  if(H0){
+    s='grab';
+    if(H0.kind==='sauce'){
+      H0.theta+=(H0.tgt-H0.theta)*.22;
+      const th=H0.theta*Math.PI/180,hh=H0.h*.5;
+      H0.wrap.style.transform=`rotate(${H0.theta}deg)`;
+      gx=a.x-hh*Math.sin(th);gy=a.y+hh*Math.cos(th);
+    }
+  }else if(gloveTarget&&gloveTarget.closest&&gloveTarget.closest(POINTY))s='point';
+  if(glove.dataset.s!==s)glove.dataset.s=s;
+  const[hx,hy]=HOT[s];
+  glove.style.transform=`translate(${gx-hx}px,${gy-hy}px)`;
+  glove.style.opacity=P.touch&&!P.down&&!H0?0:1;
+  $('#held').style.transform=`translate(${a.x}px,${a.y}px)`;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- buttons ---------- */
+function openBox(){
+  if(document.body.classList.contains('open'))return;
+  document.body.classList.add('open');
+  setTimeout(()=>toast('Grab some sushi rice to start.'),500);
+}
+$('#bxc').addEventListener('click',openBox);
+$('#openBtn').addEventListener('click',openBox);
+$('#how').addEventListener('click',()=>$('#pop').classList.toggle('on'));
+$$('#band nav a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+$('#undo').addEventListener('click',undo);
+$('#top').addEventListener('click',()=>{
+  if($('#top').disabled)return;
+  save();st.topped=true;
+  const T=[['s',120],['n',45],['c',45]],g=[];
+  T.forEach(([t,n])=>{for(let i=0;i<n;i++){let u,v;do{u=Math.random()*2-1;v=Math.random()*2-1}while(n4(u,v)>.94);g.push({t,x:+(RX+u*RRX).toFixed(4),y:+(RY+v*RRY).toFixed(4),r:Math.round(Math.random()*360),d:Math.round(Math.random()*600)})}});
+  st.garnish=g;newGarn=true;render();
+  toast('One very good bowl.');
+  setTimeout(()=>{if(st.topped&&!st.receipt){st.receipt=true;render()}},650);
+});
+$('#back').addEventListener('click',()=>{save();st.topped=false;st.receipt=false;st.garnish=[];render()});
+$$('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{mode=r.value;render()}));
+
+/* ---------- checkout ---------- */
+const LOC={pick:['FitLine — Harbor Street','FitLine — Market Square'],del:['Home — 12 Palm Avenue','Work — 48 Bay Road']};
+$('#chk').addEventListener('click',()=>{
+  $('#locL').textContent=mode==='pick'?'Pick up at':'Deliver to';
+  $('#loc').innerHTML=LOC[mode].map(o=>`<option>${o}</option>`).join('');
+  $('#ctot').textContent=money(total());
+  $('#f1').hidden=false;$('#f2').hidden=true;
+  $('#ov').classList.add('on');
+});
+function closeOv(){$('#ov').classList.remove('on')}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+$('#cform').addEventListener('submit',e=>{
+  e.preventDefault();
+  $('#f1').hidden=true;$('#f2').hidden=false;
+  const f=$('#f2');f.querySelectorAll('circle,path').forEach(n=>{n.style.animation='none';void n.getBoundingClientRect();n.style.animation=''});
+});
+$('#again').addEventListener('click',()=>{
+  closeOv();st=fresh();hist=[];mode='pick';$('input[value=pick]').checked=true;$('#cform').reset();render();
+});
+
+/* ---------- boot ---------- */
+layout();render();
+addEventListener('resize',()=>{layout();render()});
+document.fonts&&document.fonts.ready.then(layout);
+}
+</script>
+</body>
+</html>

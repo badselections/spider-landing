@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>بطاقة السيرة الذاتية</title>
+<script>/* embedded in the gallery: the parent pauses previews that are off screen and says when one is opened */
+(()=>{const r=requestAnimationFrame.bind(window);let on=true,q=[];
+window.requestAnimationFrame=f=>on?r(f):(q.push(f),0);
+addEventListener('message',e=>{if(e.source!==parent||!e.data)return;
+ if('run' in e.data){on=!!e.data.run;if(on){const w=q;q=[];w.forEach(f=>r(f))}window.__run=on}
+ if('open' in e.data)document.documentElement.classList.toggle('open',window.__open=!!e.data.open)});
+window.__run=true;window.__open=top===window;if(window.__open)document.documentElement.classList.add('open','solo');
+addEventListener('pointerdown',()=>parent!==window&&parent.postMessage({touched:1},'*'),true)})();
+</script>
+    <meta name="claude:search" content="A 3D conference-style badge that works as a mini CV, hanging from a lanyard and badge reel. The front shows a name, role, skills and contact with a photo; double-tap turns it over to a real QR code that opens the full CV page. Like a digital ID card or event pass." />
+    <script type="module" crossorigin src="./assets/index-DjcDffn0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CJZ1Tmno.css">
+  <style>:root{color-scheme:light!important}main{height:100%!important}main>div{min-height:0!important;height:100%!important}
+nav{bottom:14px!important;opacity:0;pointer-events:none;transition:opacity .25s}.solo nav{opacity:1;pointer-events:auto}
+nav button{min-height:40px;padding:0 16px!important;background:#fffd!important}</style>
+<script>/* in the gallery it turns itself over now and then, like a preview */
+setInterval(()=>{if(window.__run&&!window.__open){const b=document.querySelector('nav button');b&&b.click()}},4800);
+addEventListener('message',e=>{const b=document.querySelectorAll('nav button'),i={turn:0,replay:1}[e.data&&e.data.do];b[i]&&b[i].click()})</script>
+  </head>
+  <body>
+    <div id="root"></div>
+  <a hidden href="https://metalforge.xyz/?ref=made-with" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;display:none;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(12,12,14,.78);color:#fff;font:500 11px/1 system-ui,-apple-system,sans-serif;text-decoration:none;letter-spacing:.01em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 14px rgba(0,0,0,.25)">Made with MetalForge</a>
+</body>
+</html>

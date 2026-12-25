@@ -9,6 +9,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Spider Player">
 <title>Spider Player — Tafaseel.Studio</title>
+<script>/* embedded in the gallery: the parent pauses previews that are off screen and says when one is opened */
+(()=>{const r=requestAnimationFrame.bind(window);let on=true,q=[];
+window.requestAnimationFrame=f=>on?r(f):(q.push(f),0);
+addEventListener('message',e=>{if(e.source!==parent||!e.data)return;
+ if('run' in e.data){on=!!e.data.run;if(on){const w=q;q=[];w.forEach(f=>r(f))}window.__run=on}
+ if('open' in e.data)document.documentElement.classList.toggle('open',window.__open=!!e.data.open)});
+window.__run=true;window.__open=top===window;if(window.__open)document.documentElement.classList.add('open','solo');
+addEventListener('pointerdown',()=>parent!==window&&parent.postMessage({touched:1},'*'),true)})();
+</script>
 
 <style>
 :root{
@@ -517,7 +526,7 @@ function render(now){
   if(NET.on&&NET.rect){P=attachPt(NET.rect);drawNet(NET.rect,P,NET.s);netG.setAttribute('visibility','visible')}else netG.setAttribute('visibility','hidden');
   // thread
   if(TH.on){const b=bodyPt(),e=TH.follow?(P||TH):TH;threadEl.setAttribute('x1',b.x.toFixed(1));threadEl.setAttribute('y1',b.y.toFixed(1));
-    threadEl.setAttribute('x2',e.x.toFixed(1));threadEl.setAttribute('y2',e.y.toFixed(1));threadEl.setAttribute('visibility','visible')}
+    if(isFinite(e.x+e.y))threadEl.setAttribute('x2',e.x.toFixed(1));if(isFinite(e.x+e.y))threadEl.setAttribute('y2',e.y.toFixed(1));threadEl.setAttribute('visibility','visible')}
   else threadEl.setAttribute('visibility','hidden');
   // spider body
   const cr=1-SP.crouch*.08,jx=Math.cos(SP.ang)*-SP.jolt*s,jy=Math.sin(SP.ang)*-SP.jolt*s;
@@ -543,7 +552,7 @@ function drawLegs(now){
     legEls[k].setAttribute('points',`${hx},${hy} ${kx.toFixed(2)},${ky.toFixed(2)} ${fx.toFixed(2)},${fy.toFixed(2)} ${ex.toFixed(2)},${ey.toFixed(2)}`);
   }
 }
-function drawNet(R,P,s){
+function drawNet(R,P,s){if(!isFinite(P.x+P.y+R.cx+R.w+(s||0)))return;
   // a silk "basket": ribs from the attach point fan out around the target, with rings across them
   const rot=(R.rot||0)*Math.PI/180,cs=Math.cos(rot),sn=Math.sin(rot);
   const ribs=10,hw=R.w*.5*.92,hh=R.h*.5*.92,pts=[];
@@ -753,7 +762,7 @@ SONGS=[['Midnight Drive - Nora K','3:42'],['Golden Hour','4:05'],['Late Train - 
 buildTracks();renderList();paintOwner();setTrack(0,{cover:'none',autoplay:false});drawProgress();requestAnimationFrame(snapHome);
 $('qTitle').onclick=null;
 let lastTouch=0;document.addEventListener('pointerdown',()=>lastTouch=performance.now(),true);
-setInterval(()=>{if(!busy()&&!document.hidden&&performance.now()-lastTouch>7000)goNext(false)},4600);
+setInterval(()=>{if(window.__run&&!busy()&&!document.hidden&&performance.now()-lastTouch>7000)goNext(false)},4600);
 setTimeout(()=>{if(!busy())goNext(false)},1400);
 addEventListener('message',e=>{const d=e.data;if(d&&typeof d.name==='string'){demoName=d.name.trim().slice(0,28)||'Tafaseel.Studio';paintOwner()}});
 </script>

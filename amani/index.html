@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="js-intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amani Boutique — Coloured abayas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="assets/room.webp">
+<link rel="preload" as="image" href="assets/side.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@500&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#3A2620;--ink-2:#2B1813;--muted:#8A6F66;--pink:#F2BDB6;--rose-gold:#B88068;--line:#E3CFC6;--dark:#1E1310;--ease:cubic-bezier(.2,.8,.2,1);--n:1;--nx:0px;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#F2E1D8;color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+img{user-select:none;-webkit-user-drag:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* hero + stage */
+.hero{position:fixed;inset:0;overflow:hidden;background:#F2E1D8;transition:filter .22s}
+.nav{transition:filter .22s}
+body.dim .hero,body.dim .nav{filter:blur(11px) saturate(.96)}
+.rack{position:absolute;inset:0}
+.track{position:absolute;inset:0}
+.stage{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+.plate{position:absolute;top:0;left:0;width:1440px;height:900px;max-width:none;display:block;pointer-events:none}
+.plate.m{transform:scaleX(-1)}
+.plate.l{left:-1440px}.plate.r{left:1440px}
+.rail{position:absolute;left:255.94px;top:279.56px;width:926.44px;height:541.69px;max-width:none;pointer-events:none}
+.hl{position:absolute;left:66px;top:120px;margin:0;font:400 94.5px/83px Anton,Impact,sans-serif;text-transform:uppercase;color:var(--ink-2);transform:scaleX(.913);transform-origin:0 0;white-space:nowrap;text-shadow:0 1px 18px rgba(255,240,232,.55)}
+.hl span{display:block}
+.sub{position:absolute;left:68px;top:318px;width:186px;margin:0;font-size:15.5px;line-height:23px;color:var(--ink);text-shadow:0 1px 10px rgba(255,240,232,.7)}
+.credit{position:absolute;right:38px;top:861px;margin:0;font-size:10.5px;line-height:1.3;color:var(--ink);opacity:.8}
+
+/* dresses */
+.dress{position:absolute;top:291px;width:0;height:0;transition:left .34s var(--ease),opacity .22s linear}
+.art{position:absolute;background-repeat:no-repeat;filter:drop-shadow(0 7px 9px rgba(96,52,38,.16));transition:transform .22s var(--ease),opacity .18s linear,filter .22s var(--ease)}
+.side{background-image:var(--side)}
+.front{background-image:var(--sheet);opacity:0;transform:scaleX(.58)}
+.dress.on{z-index:40!important}
+.dress.on .side{opacity:0;transform:scale(var(--k)) scaleX(.55)}
+.dress.on .front{opacity:1;transform:scale(var(--k));filter:drop-shadow(0 22px 24px rgba(96,52,38,.26))}
+.dress.flying{z-index:26!important}
+.dress.gone{opacity:0;visibility:hidden}
+.notr,.notr .art{transition:none!important}
+html:not(.ready) .dress{opacity:0}
+.hits{position:absolute;inset:0;z-index:50;pointer-events:none}
+.hits button{position:absolute;top:276px;height:480px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;outline:none}
+.hits.off button{pointer-events:none}
+
+/* sticker */
+.sticker{position:absolute;z-index:45;border:0;margin:0;cursor:pointer;background:var(--pink);color:var(--ink);font:700 10px/1 Inter,sans-serif;letter-spacing:.11em;text-transform:uppercase;padding:7px 13px 6px;box-shadow:0 3px 8px rgba(96,52,38,.18);white-space:nowrap;opacity:0;pointer-events:none;transform:translate(-50%,0) rotate(-5deg) scale(.9);transition:opacity .16s,transform .2s var(--ease)}
+.sticker.show{opacity:1;pointer-events:auto;transform:translate(-50%,0) rotate(-5deg) scale(1)}
+
+/* bag */
+.bag{position:absolute;left:37.13px;top:631.69px;width:235.13px;height:219.38px;z-index:30;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%}
+.bag img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.bag .mark{position:absolute;left:52.4%;top:60%;transform:translate(-50%,-50%) skewY(-1.5deg);text-align:center;color:#9A6450;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1;white-space:nowrap;mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,255,255,.3);pointer-events:none}
+.bag .mark b{display:block;font-weight:500;font-size:24px;letter-spacing:.14em;margin-right:-.14em}
+.bag .mark i{display:block;margin-top:5px;font-style:normal;font-size:8.5px;letter-spacing:.42em;margin-right:-.42em}
+.bag .ct{position:absolute;left:186px;top:22px;width:40px;height:40px;border-radius:50%;background:#F7C9C4;color:var(--ink);font:500 15px/40px Inter,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(96,52,38,.14)}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;top:0;height:0;z-index:20}
+.logo{position:absolute;left:calc(var(--nx) + 84px*var(--n));top:calc(32.5px*var(--n));font:500 calc(46px*var(--n))/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.14em;color:var(--rose-gold);text-decoration:none}
+.pill{position:absolute;right:calc(var(--nx) + 62px*var(--n));top:calc(20px*var(--n));height:calc(42px*var(--n));display:flex;align-items:center;gap:calc(14px*var(--n));padding:0 calc(8px*var(--n)) 0 calc(19px*var(--n));border:0;border-radius:999px;background:var(--ink);color:#FBF1EC;font:500 calc(14px*var(--n))/1 Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.pill b{width:calc(27px*var(--n));height:calc(27px*var(--n));border-radius:50%;background:#F8D3CF;color:var(--ink);font:500 calc(13px*var(--n))/1 Inter,sans-serif;display:grid;place-items:center}
+
+/* caption */
+.cap{position:absolute;z-index:35;width:520px;text-align:center;transform-origin:50% 0}
+.cap .l1{font:600 16px/1.35 Inter,sans-serif;color:var(--ink);letter-spacing:-.005em;transition:opacity .14s}
+.cap .l2{margin-top:3px;font-size:11px;line-height:1.4;color:var(--muted);transition:opacity .14s}
+.cap.swap .l1,.cap.swap .l2{opacity:0}
+.toast{position:absolute;top:16px;left:50%;transform:translate(-50%,8px);background:#1E1310;color:#FBF1EC;font:600 12px/1 Inter,sans-serif;padding:9px 18px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .22s,transform .3s var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.copy{display:none}
+
+.js-intro .hl span,.js-intro .sub,.js-intro .bag,.js-intro .logo,.js-intro .pill,.js-intro .cap,.js-intro .copy h1 span,.js-intro .copy p{opacity:0}
+
+/* panels */
+.scrim{position:fixed;inset:0;z-index:90;background:rgba(58,38,32,.10);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.open{opacity:1;pointer-events:auto}
+.panel{position:fixed;z-index:100;left:50%;top:50%;--tr:translate(-50%,-50%);transform:var(--tr) scale(.955);opacity:0;visibility:hidden;border-radius:22px;background:linear-gradient(135deg,#FBF5F1,#F7ECE6 60%,#F8E3E0);box-shadow:0 30px 80px rgba(70,35,25,.22),0 4px 14px rgba(70,35,25,.08);overflow:hidden;transition:transform .24s var(--ease),opacity .2s,visibility 0s .24s}
+.panel.open{transform:var(--tr) scale(1);opacity:1;visibility:visible;transition:transform .24s var(--ease),opacity .2s,visibility 0s}
+.x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:#1E1310;color:#FBF1EC;display:grid;place-items:center;cursor:pointer;z-index:3}
+.pdp{width:min(66vw,1000px);height:min(78vh,640px);display:grid;grid-template-columns:46% 54%}
+.ph{position:relative;overflow:hidden;background:#EEE0D4}
+.ph.alt{background:#E9DCD0}
+.view{position:absolute;inset:0;transition:opacity .2s}
+.view.off{opacity:0}
+.clip{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);background-repeat:no-repeat}
+.hang{position:absolute;left:50%;top:50%;transform:translate(-50%,calc(-50% - 24px));background-image:var(--sheet);background-repeat:no-repeat;filter:drop-shadow(0 10px 14px rgba(96,52,38,.18))}
+.tog{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+.tog button{height:30px;padding:0 14px;border:0;border-radius:999px;font:600 11.5px/1 Inter,sans-serif;background:#FFF8F4;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tog button.act{background:#1E1310;color:#FBF1EC}
+.info{padding:52px 48px 36px 40px;overflow:auto;display:flex;flex-direction:column}
+.brand{font:500 22px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.2em;color:var(--rose-gold)}
+.info h2{margin:30px 0 0;font:700 32px/1.1 Inter,sans-serif;letter-spacing:-.02em;color:#1E1310}
+.price{margin-top:18px;font:600 17px/1 Inter,sans-serif;color:#1E1310}
+.desc{margin:14px 0 0;font-size:14px;line-height:1.55;max-width:400px}
+.fs{margin-top:24px;font:700 12px/1 Inter,sans-serif;color:#1E1310}
+.chips{display:flex;gap:8px;margin-top:12px}
+.chips button{width:42px;height:36px;padding:0;border:1px solid #DCC3BA;border-radius:10px;background:#FFF9F6;color:var(--ink);font:500 12.5px/1 Inter,sans-serif;cursor:pointer}
+.chips button.sel{background:#1E1310;color:#FBF1EC;border-color:#1E1310}
+.hint{margin-top:10px;font-size:11.5px;color:var(--muted)}
+.hint.err{color:#B4473C}
+.add{margin-top:16px;width:100%;max-width:440px;height:48px;flex:none;border:0;border-radius:999px;background:#1E1310;color:#FBF1EC;font:700 12.5px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.add.done{background:#5E3A30}
+.info details{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);max-width:440px}
+.info summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font:600 12.5px/1 Inter,sans-serif;color:#1E1310}
+.info summary::-webkit-details-marker{display:none}
+.tri{width:0;height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .2s}
+.info details[open] .tri{transform:rotate(90deg)}
+.info details p{margin:10px 0 0;font-size:12.5px;line-height:1.55}
+.late{margin-top:auto;padding-top:18px;font-size:11.5px;color:var(--muted)}
+.bagp{width:min(430px,92vw);height:min(86vh,720px);padding:40px 30px 26px;display:flex;flex-direction:column}
+.bagp h2{margin:0;padding-right:44px;font:600 27px/1.15 Inter,sans-serif;letter-spacing:-.025em;color:#1E1310}
+.rows{flex:1;overflow:auto;margin-top:22px}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:first-child{border-top:1px solid var(--line)}
+.th{width:62px;height:80px;border-radius:10px;background:#F3E6DE;position:relative;overflow:hidden}
+.th i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background-image:var(--sheet);background-repeat:no-repeat}
+.rn{font:600 14px/1.3 Inter,sans-serif;color:#1E1310}
+.rc{margin-top:3px;font-size:12px;color:var(--muted)}
+.rp{font:600 13.5px/1 Inter,sans-serif;text-align:right;color:#1E1310}
+.rm{display:block;margin:8px 0 0 auto;padding:0;border:0;background:none;font-size:11.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.empty{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;align-items:baseline;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.foot b{font:700 19px/1 Inter,sans-serif;color:#1E1310}
+
+/* phones */
+@media (max-width:819.98px){
+  html,body{height:auto}
+  body{overflow-x:hidden;overflow-y:auto}
+  .hero{position:relative;inset:auto;min-height:100svh;overflow:visible;background:radial-gradient(130% 55% at 50% 0%,#F6E5D9,transparent 70%),#EED7C9}
+  .nav{position:absolute}
+  .logo{left:20px;top:24px;font-size:clamp(15px,4.6vw,27px);letter-spacing:.12em}
+  .pill{right:16px;top:14px;height:38px;font-size:12.5px;gap:10px;padding:0 6px 0 15px}
+  .pill b{width:26px;height:26px;font-size:12px}
+  .copy{display:block;padding:92px 20px 6px}
+  .copy h1{margin:0;font:400 clamp(56px,17vw,84px)/.87 Anton,Impact,sans-serif;letter-spacing:-.3px;text-transform:uppercase;color:var(--ink-2)}
+  .copy h1 span{display:block}
+  .copy p{margin:14px 0 0;max-width:300px;font-size:15.5px;line-height:1.48}
+  .stage .hl,.stage .sub,.plate.m{display:none}
+  .rack{position:relative;inset:auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 64px,#000 calc(100% - 36px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 64px,#000 calc(100% - 36px),transparent 100%)}
+  .rack::-webkit-scrollbar{display:none}
+  .track{position:relative;inset:auto;overflow:hidden}
+  .cap{position:relative;left:auto!important;top:auto!important;transform:none!important;width:auto;padding:4px 20px 26px;min-height:92px}
+  .toast{top:52px}
+  .panel{left:0;top:0;--tr:none;width:100vw;height:100dvh;border-radius:0}
+  .pdp{display:block;width:100vw;height:100dvh;overflow-y:auto}
+  .pdp .ph{height:47dvh}
+  .info{padding:24px 22px 30px;overflow:visible}
+  .info h2{font-size:27px;margin-top:20px}
+  .bagp{width:100vw;height:100dvh}
+  .x{top:14px;right:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="/">AMANI BOUTIQUE</a>
+  <button class="pill" id="pill" type="button">YOUR BAG <b id="pillCt">0</b></button>
+</header>
+
+<main class="hero" id="hero">
+  <div class="copy">
+    <h1><span>Wear your</span><span>heritage.</span></h1>
+    <p>Coloured abayas with hand-embroidered cuffs, from Najd to Asir.</p>
+  </div>
+
+  <div class="rack" id="rack">
+    <div class="track" id="track">
+      <div class="stage" id="stage">
+        <img class="plate m l" src="assets/room.webp" alt="">
+        <img class="plate" src="assets/room.webp" alt="">
+        <img class="plate m r" src="assets/room.webp" alt="">
+        <img class="rail" src="assets/rail.webp" alt="">
+        <h1 class="hl"><span>Wear your</span><span>heritage.</span></h1>
+        <p class="sub">Coloured abayas with hand-embroidered cuffs, from Najd to Asir.</p>
+        <div class="hits" id="hits"></div>
+        <button class="sticker" id="sticker" type="button" tabindex="-1">Peek at this piece</button>
+        <button class="bag" id="bag" type="button" aria-label="Open your bag"><img src="assets/bag.webp" alt=""><span class="mark" aria-hidden="true"><b>AMANI</b><i>BOUTIQUE</i></span><span class="ct" id="bagCt">0</span></button>
+        <p class="credit">Created by Amani Boutique.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap" id="cap" aria-live="polite">
+    <div class="l1" id="l1">Find your next abaya.</div>
+    <div class="l2" id="l2">Hover to browse. Click to see it on.</div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="panel pdp" id="pdp" role="dialog" aria-modal="true" aria-labelledby="pName">
+  <button class="x" type="button" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <div class="ph" id="ph">
+    <div class="view" id="vModel"><div class="clip" id="clip"></div></div>
+    <div class="view off" id="vHang"><div class="hang" id="hang"></div></div>
+    <div class="tog">
+      <button type="button" class="act" data-v="model">Modelled</button>
+      <button type="button" data-v="hang">On its hanger</button>
+    </div>
+  </div>
+  <div class="info">
+    <div class="brand">AMANI BOUTIQUE</div>
+    <h2 id="pName"></h2>
+    <div class="price" id="pPrice"></div>
+    <p class="desc" id="pDesc"></p>
+    <div class="fs">Find your size</div>
+    <div class="chips" id="chips"></div>
+    <div class="hint" id="hint">Choose a size to make it yours.</div>
+    <button class="add" id="add" type="button">Put in bag</button>
+    <details id="fit"><summary><i class="tri"></i>Fabric &amp; fit</summary><p id="pFit"></p></details>
+    <div class="late">Every cuff tells a story from home.</div>
+  </div>
+</section>
+
+<section class="panel bagp" id="bagp" role="dialog" aria-modal="true" aria-labelledby="bagT">
+  <button class="x" type="button" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <h2 id="bagT">Your abaya picks.</h2>
+  <div class="rows" id="rows"></div>
+  <div class="foot"><span>Subtotal</span><b id="sub">SAR 0</b></div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOHOVER = matchMedia('(hover: none)').matches;
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+
+/* ---------- assets ---------- */
+const U = { front: 'assets/front.webp', side: 'assets/side.webp', model: 'assets/model.webp' };
+root.style.setProperty('--sheet', `url("${U.front}")`);
+root.style.setProperty('--side', `url("${U.side}")`);
+
+/* ---------- data ---------- */
+/* boxes in the 3504x2336 sheets: [x, y (hook top), w, h, hook x] */
+const FRONT = [[29,40,525,965,289],[603,40,546,942,874],[1175,40,570,1086,1458],[1760,40,568,1007,2041],[2350,40,556,998,2626],[2936,40,550,941,3209],[14,1208,556,974,290],[604,1208,543,932,873],[1180,1208,559,965,1457],[1767,1208,556,958,2043],[2346,1208,563,1005,2626],[2940,1209,542,963,3209]];
+const SIDE = [[112,40,359,964,289],[708,40,336,940,872],[1315,40,290,1087,1457],[1853,41,381,1006,2039],[2440,40,374,1000,2623],[3036,40,352,940,3208],[95,1208,394,974,289],[728,1208,296,929,875],[1302,1208,315,966,1456],[1887,1208,313,963,2038],[2424,1209,408,1008,2623],[3043,1209,336,961,3210]];
+const FIT = 'Matte crepe, open front, with a matching inner dress. Relaxed bisht cut that drapes loosely; true to size.';
+const D = [
+  ['Qafila',520,'Sage · camel caravan','Sage crepe edged in burnt-orange piping, with a caravan of camels and palms stitched around each cuff.'],
+  ['Dallah',450,'Teal · coffee dallah','Deep teal with copper piping. The cuffs carry the dallah and finjan, the way every gathering at home begins.'],
+  ['Sadu',560,'Emerald · Sadu weave','Emerald crepe with gold piping and wide cuffs in red and black Sadu, the Bedouin weave of the north.'],
+  ['Nakhla',380,'Olive · date palms','Olive green with cream piping and golden palm fronds heavy with ripe dates across both sleeves.'],
+  ['Najd',590,'Mustard · mud-brick Najd','Warm mustard with dark brown piping. The cuffs build a skyline of Najdi mud-brick houses and triangle windows.'],
+  ['Al-Qatt',620,'Terracotta · Asiri Al-Qatt','Terracotta with turquoise piping and cuffs painted in the bright geometry of Asiri Al-Qatt.'],
+  ['Ward Taif',540,'Burgundy · Taif roses','Burgundy crepe with blush piping and full Taif roses blooming on each cuff.'],
+  ['Maha',510,'Dusty rose · Arabian oryx','Dusty rose with olive piping. An Arabian oryx walks through wild flowers on every cuff.'],
+  ['Roshan',420,'Lilac · Hijazi roshan','Soft lilac with white piping and cuffs drawn from the carved wooden roshan windows of old Jeddah.'],
+  ['Layali',650,'Royal purple · desert night','Royal purple with gold piping. Golden dunes under a crescent moon and stars wrap each sleeve.'],
+  ['Saqr',580,'Navy · falcons in flight','Navy crepe with silver piping and falcons in flight, stitched in silver and sky blue.'],
+  ['Khail',600,'Charcoal · Arabian horses','Charcoal with red piping and a parade of red Arabian horses in gold harness on both cuffs.']
+].map(([n,p,c,d]) => ({n,p,c,d,f:FIT}));
+const SAR = v => `SAR ${v.toLocaleString('en-US')}`;
+
+const S = .42, HOOK = 289, RL = 300, RW = 840, FLOOR = 770;
+const stage = $('#stage'), hits = $('#hits'), sticker = $('#sticker'), bagBtn = $('#bag'), bagCt = $('#bagCt'), pillCt = $('#pillCt');
+const rack = $('#rack'), track = $('#track'), capEl = $('#cap'), l1 = $('#l1'), l2 = $('#l2'), toastEl = $('#toast');
+const IDLE1 = 'Find your next abaya.';
+const IDLE2 = NOHOVER ? 'Tap to browse. Tap again to see it on.' : 'Hover to browse. Click to see it on.';
+l2.textContent = IDLE2;
+
+/* ---------- build dresses ---------- */
+function art(cls, [x, y, w, h, hx], rt) {
+  const e = document.createElement('div');
+  e.className = 'art ' + cls;
+  Object.assign(e.style, {
+    left: -(hx - x) * S + 'px', top: (y - rt) * S + 'px',
+    width: w * S + 'px', height: h * S + 'px',
+    backgroundSize: `${3504 * S}px ${2336 * S}px`,
+    backgroundPosition: `${-x * S}px ${-y * S}px`,
+    transformOrigin: `${(hx - x) * S}px ${-(y - rt) * S}px`
+  });
+  return e;
+}
+const els = D.map((d, i) => {
+  const F = FRONT[i];
+  const w = document.createElement('div');
+  w.className = 'dress';
+  w.style.zIndex = i + 1;
+  const k = Math.min(1.42, (FLOOR - HOOK) / (F[3] * S));
+  w.style.setProperty('--k', k);
+  w.append(art('side', SIDE[i], SIDE[i][1]), art('front', F, F[1]));
+  hits.before(w);
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', `${d.n}, ${SAR(d.p)}`);
+  hits.append(b);
+  return { w, b, k, F, on: true, cx: 0 };
+});
+
+/* ---------- slots ---------- */
+let hover = -1, busy = false;
+function place() {
+  const list = els.filter(e => e.on), n = list.length;
+  els.forEach(e => { if (!e.on) e.b.style.display = 'none'; });
+  if (!n) return;
+  const h = hover >= 0 && els[hover].on ? els[hover] : null;
+  let G = 0, rest = RW / n;
+  if (h && n > 1) { G = Math.min(h.F[2] * S * h.k * .8 + 28, RW * .42); rest = (RW - G) / (n - 1); }
+  let x = RL;
+  list.forEach(e => {
+    const s = (e === h && n > 1) ? G : rest;
+    e.cx = x + s / 2;
+    e.w.style.left = e.cx + 'px';
+    Object.assign(e.b.style, { display: '', left: x + 'px', width: s + 'px' });
+    x += s;
+  });
+}
+
+/* ---------- caption + toast ---------- */
+let capA = IDLE1, capB = IDLE2, capT;
+function cap(a, b) {
+  if (a === capA && b === capB) return;
+  capA = a; capB = b;
+  capEl.classList.add('swap');
+  clearTimeout(capT);
+  capT = setTimeout(() => { l1.textContent = a; l2.textContent = b; capEl.classList.remove('swap'); }, 110);
+}
+let toastT;
+function toast(t) {
+  toastEl.textContent = t;
+  toastEl.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+/* ---------- hover ---------- */
+function setHover(i) {
+  if (i === hover) return;
+  if (hover >= 0) els[hover].w.classList.remove('on');
+  hover = i;
+  place();
+  if (i >= 0) {
+    const e = els[i];
+    e.w.classList.add('on');
+    sticker.style.left = e.cx + 'px';
+    sticker.style.top = (HOOK + e.F[3] * S * e.k - 18) + 'px';
+    sticker.classList.add('show');
+    cap(`${D[i].n} · ${SAR(D[i].p)}`, `${D[i].c} / XS – XL`);
+  } else {
+    sticker.classList.remove('show');
+    cap(IDLE1, IDLE2);
+  }
+}
+
+let ptype = 'mouse';
+addEventListener('pointerdown', e => { ptype = e.pointerType || 'mouse'; }, true);
+const isFV = el => { try { return el.matches(':focus-visible'); } catch (_) { return false; } };
+els.forEach((e, i) => {
+  e.b.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse' && !busy) setHover(i); });
+  e.b.addEventListener('focus', () => { if (!busy && isFV(e.b)) setHover(i); });
+  e.b.addEventListener('click', ev => {
+    if (busy) return;
+    const t = ev.detail === 0 ? 'key' : (ev.pointerType || ptype);
+    if ((t === 'touch' || t === 'pen') && hover !== i) { setHover(i); return; }
+    openPdp(i);
+  });
+});
+hits.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse' && !busy) setHover(-1); });
+sticker.addEventListener('click', () => { if (hover >= 0 && !busy) openPdp(hover); });
+
+/* ---------- panels ---------- */
+const scrim = $('#scrim'), pdp = $('#pdp'), bagp = $('#bagp');
+let openP = null;
+function showPanel(p) {
+  if (openP && openP !== p) openP.classList.remove('open');
+  document.body.classList.add('dim');
+  scrim.classList.add('open');
+  p.classList.add('open');
+  openP = p;
+  setTimeout(() => p.querySelector('.x').focus({ preventScroll: true }), 30);
+}
+function closeP() {
+  if (!openP) return;
+  openP.classList.remove('open');
+  scrim.classList.remove('open');
+  document.body.classList.remove('dim');
+  openP = null;
+}
+scrim.addEventListener('click', closeP);
+document.querySelectorAll('.x').forEach(b => b.addEventListener('click', closeP));
+addEventListener('keydown', e => { if (e.key === 'Escape') closeP(); });
+
+/* product window */
+const ph = $('#ph'), clip = $('#clip'), hang = $('#hang'), vModel = $('#vModel'), vHang = $('#vHang');
+const chipsEl = $('#chips'), hint = $('#hint'), add = $('#add'), fit = $('#fit');
+const SIZES = ['XS','S','M','L','XL'];
+let cur = -1, size = 'M';
+chipsEl.innerHTML = SIZES.map(s => `<button type="button" data-s="${s}">${s}</button>`).join('');
+function paintChips() {
+  chipsEl.querySelectorAll('button').forEach(b => {
+    const on = b.dataset.s === size;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-pressed', on);
+  });
+}
+chipsEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  size = size === b.dataset.s ? null : b.dataset.s;
+  if (size) hint.classList.remove('err');
+  paintChips();
+});
+function setView(v) {
+  vModel.classList.toggle('off', v !== 'model');
+  vHang.classList.toggle('off', v !== 'hang');
+  ph.querySelectorAll('.tog button').forEach(b => b.classList.toggle('act', b.dataset.v === v));
+}
+ph.querySelector('.tog').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+
+function renderPhoto() {
+  if (cur < 0) return;
+  const i = cur, r = ph.getBoundingClientRect(), Hc = r.height, Wc = r.width;
+  const col = i % 6, row = i / 6 | 0, s = Hc / 1168;
+  Object.assign(clip.style, { width: 584 * s + 'px', backgroundImage: `url("${U.model}")`, backgroundSize: `${3504 * s}px ${2336 * s}px`, backgroundPosition: `${-col * 584 * s}px ${-row * 1168 * s}px` });
+  const [x, y, w, h] = FRONT[i], f = Math.min(Wc * .8 / w, Hc * .8 / h);
+  Object.assign(hang.style, { width: w * f + 'px', height: h * f + 'px', backgroundSize: `${3504 * f}px ${2336 * f}px`, backgroundPosition: `${-x * f}px ${-y * f}px` });
+}
+function openPdp(i) {
+  cur = i; size = 'M';
+  const d = D[i];
+  $('#pName').textContent = d.n;
+  $('#pPrice').textContent = SAR(d.p);
+  $('#pDesc').textContent = d.d;
+  $('#pFit').textContent = d.f;
+  fit.open = false;
+  hint.classList.remove('err');
+  add.classList.remove('done');
+  add.textContent = 'Put in bag';
+  paintChips();
+  setView('model');
+  pdp.scrollTop = 0;
+  showPanel(pdp);
+  renderPhoto();
+}
+add.addEventListener('click', () => {
+  if (cur < 0 || add.classList.contains('done')) return;
+  if (!size) { hint.classList.add('err'); return; }
+  const i = cur, sz = size;
+  add.classList.add('done');
+  add.textContent = 'In your bag ✓';
+  setTimeout(() => { closeP(); fly(i, sz); }, 380);
+});
+
+/* ---------- fly into the bag ---------- */
+const bagItems = [];
+function counts() { bagCt.textContent = pillCt.textContent = bagItems.length; }
+function fly(i, sz) {
+  const e = els[i];
+  busy = true;
+  hits.classList.add('off');
+  setHover(i);
+  sticker.classList.remove('show');
+  if (innerWidth < 820) rack.scrollTo({ left: 0, behavior: RM ? 'auto' : 'smooth' });
+
+  const finish = a => {
+    e.w.classList.add('notr', 'gone');
+    e.w.classList.remove('on', 'flying');
+    hover = -1;
+    sticker.classList.remove('show');
+    cap(IDLE1, IDLE2);
+    if (a) a.cancel();
+    requestAnimationFrame(() => requestAnimationFrame(() => e.w.classList.remove('notr')));
+    hits.classList.remove('off');
+    busy = false;
+    e.on = false;
+    bagItems.push({ i, sz });
+    place();
+    counts();
+    toast(`${D[i].n} is in your bag.`);
+  };
+  if (RM) { finish(null); return; }
+
+  const dx = 158 - e.cx, dy = 700 - HOOK - e.F[3] * S * e.k * .16 * .55;
+  const T = (x, y, s) => ({ transform: `translate(${x}px,${y}px) scale(${s})` });
+  const a = e.w.animate([
+    { offset: 0, ...T(0, 0, 1) },
+    { offset: .2, ...T(.06 * dx, -34, .92) },
+    { offset: .48, ...T(.45 * dx, .2 * dy, .6) },
+    { offset: .76, ...T(.85 * dx, .72 * dy, .3) },
+    { offset: .9, ...T(dx, dy, .16) },
+    { offset: 1, ...T(dx, dy + 46, .144) }
+  ], { delay: 420, duration: 820, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' });
+  setTimeout(() => e.w.classList.add('flying'), 420 + 820 * .55);
+  a.onfinish = () => {
+    bagBtn.animate([
+      { transform: 'translateY(0) scale(1,1)' },
+      { offset: .35, transform: 'translateY(4px) scale(1.05,.95)' },
+      { offset: .7, transform: 'translateY(-2px) scale(.98,1.02)' },
+      { transform: 'none' }
+    ], { duration: 420, easing: 'ease-out' });
+    bagCt.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 380 });
+    finish(a);
+  };
+}
+
+/* ---------- bag panel ---------- */
+const rowsEl = $('#rows');
+function renderBag() {
+  if (!bagItems.length) {
+    rowsEl.innerHTML = '<p class="empty">Nothing on hold yet. Pick an abaya from the rail.</p>';
+  } else {
+    rowsEl.innerHTML = bagItems.map(({ i, sz }, j) => {
+      const [x, y, w, h] = FRONT[i], f = Math.min(54 / w, 70 / h), d = D[i];
+      return `<div class="row"><div class="th"><i style="width:${w * f}px;height:${h * f}px;background-size:${3504 * f}px ${2336 * f}px;background-position:${-x * f}px ${-y * f}px"></i></div>
+        <div><div class="rn">${d.n}</div><div class="rc">${d.c} · Size ${sz}</div></div>
+        <div><div class="rp">${SAR(d.p)}</div><button class="rm" type="button" data-j="${j}">Remove</button></div></div>`;
+    }).join('');
+  }
+  $('#sub').textContent = SAR(bagItems.reduce((t, b) => t + D[b.i].p, 0));
+}
+rowsEl.addEventListener('click', e => {
+  const b = e.target.closest('.rm'); if (!b) return;
+  const [item] = bagItems.splice(+b.dataset.j, 1);
+  const el = els[item.i];
+  el.on = true;
+  el.w.classList.remove('gone');
+  place();
+  counts();
+  renderBag();
+});
+function openBag() { if (busy) return; renderBag(); showPanel(bagp); }
+bagBtn.addEventListener('click', openBag);
+$('#pill').addEventListener('click', openBag);
+
+/* ---------- layout ---------- */
+let lastW = 0;
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  if (W >= 820) {
+    const cover = Math.max(W / 1440, H / 900);
+    const u = (900 * cover - H > 24 * cover) ? H / 888 : cover;
+    const ox = (W - 1440 * u) / 2, oy = (H - 900 * u) * .4;
+    stage.style.transform = `translate(${ox}px,${oy}px) scale(${u})`;
+    rack.style.height = track.style.width = track.style.height = '';
+    root.style.setProperty('--n', Math.min(1.35, Math.max(.72, Math.min(W / 1440, H / 900))));
+    root.style.setProperty('--nx', Math.max(ox, 0) + 'px');
+    Object.assign(capEl.style, { left: ox + 720 * u + 'px', top: Math.min(oy + 826 * u, H - 54 * u) + 'px', transform: `translate(-50%,0) scale(${u})` });
+  } else {
+    if (W === lastW && rack.style.height) return;
+    const h0 = Math.min(.64 * H, 560), u = Math.max(h0 / 684, W / 1148);
+    rack.style.height = 684 * u + 'px';
+    track.style.width = 1440 * u + 'px';
+    track.style.height = 684 * u + 'px';
+    stage.style.transform = `translate(0px,${-200 * u}px) scale(${u})`;
+    root.style.setProperty('--n', 1);
+    root.style.setProperty('--nx', '0px');
+    rack.scrollLeft = 250 * u;
+  }
+  lastW = W;
+  if (openP === pdp) renderPhoto();
+}
+addEventListener('resize', layout);
+layout();
+place();
+
+/* ---------- intro ---------- */
+function intro() {
+  root.classList.remove('js-intro');
+  if (RM) return;
+  const A = (el, k, d, dl) => el && el.animate(k, { duration: d, delay: dl, easing: EASE, fill: 'backwards' });
+  const drop = [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }];
+  const rise = [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }];
+  A($('.logo'), drop, 700, 60);
+  A($('.pill'), drop, 700, 120);
+  ['.hl span', '.copy h1 span'].forEach(sel => document.querySelectorAll(sel).forEach((s, k) =>
+    A(s, [{ opacity: 0, transform: 'translateY(38%)', clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0 0)' }], 950, 140 + 120 * k)));
+  A($('.sub'), rise, 900, 380);
+  A($('.copy p'), rise, 900, 380);
+  A(bagBtn, rise, 800, 520);
+  A(capEl, [{ opacity: 0 }, { opacity: 1 }], 700, 800);
+}
+requestAnimationFrame(intro);
+setTimeout(() => root.classList.remove('js-intro'), 2600);
+
+function showDresses() {
+  if (root.classList.contains('ready')) return;
+  root.classList.add('ready');
+  if (RM) return;
+  els.forEach((e, i) => e.w.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 45 * i, easing: EASE, fill: 'backwards' }));
+}
+
+/* ---------- wait for the sheets, then hang the abayas ---------- */
+const loadImg = src => new Promise(res => { const im = new Image(); im.onload = im.onerror = () => res(im); im.src = src; });
+Promise.race([Promise.all([loadImg(U.front), loadImg(U.side)]), new Promise(r => setTimeout(r, 10000))]).then(() => {
+  showDresses();
+  loadImg(U.model);
+});
+}
+</script>
+</body>
+</html>
