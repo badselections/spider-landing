@@ -18,19 +18,17 @@
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
 body.lock{overflow:hidden}
-/* winter: an evening sky down to the horizon, then snow for the rest of the page */
+/* a drafting sheet: a faint grid all the way down, and the logo's own construction lines behind it */
 body{position:relative}
-#room{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(transparent 40%,rgba(70,110,170,.26)),url(snow.webp) 0 0/420px}
-#sky{position:absolute;left:0;right:0;top:0;height:430px;background:linear-gradient(#12294f,#28538f 62%,#5c8bc6)}
-#sky{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
-#sky svg{position:absolute;left:0;bottom:-1px;width:100%;height:112px;display:block}
-#flakes{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.hero{padding:clamp(26px,3.4vw,44px) 0 116px;text-align:center;direction:ltr;color:#fff}
+#room{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px) 50% 0/24px 100%,#c1d3e9}
+#sky{position:absolute;left:0;right:0;top:0;height:900px;background:linear-gradient(rgba(255,255,255,.075) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(255,255,255,.075) 1px,transparent 1px) 50% 0/24px 100%,linear-gradient(#12294f,#28538f 34%,#5c8bc6 60%,#97b6da 81%,#c1d3e9);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+#guides{position:absolute;overflow:visible}
+.hero{padding:clamp(26px,3.4vw,44px) 0 clamp(48px,5vw,72px);text-align:center;direction:ltr;color:#fff}
 .tfs{display:block;width:min(84%,500px);height:auto;margin:0 auto;overflow:visible}
 .hero p{font-size:clamp(18px,1.9vw,24px);line-height:1.4;font-weight:500;letter-spacing:-.01em;margin:clamp(12px,1.6vw,20px) auto 0;max-width:23em;text-wrap:balance}
 @media(prefers-reduced-motion:no-preference){.tfs g{animation:tfsIn .95s cubic-bezier(.65,0,.15,1) both}.tfs .dot{transform-box:fill-box;transform-origin:50% 100%;animation:tfsDot .5s cubic-bezier(.3,1.7,.5,1) .82s both}.hero p{animation:tfsUp .6s ease-out .75s both}}
 @keyframes tfsIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes tfsDot{from{transform:scale(0)}}@keyframes tfsUp{from{opacity:0;transform:translateY(8px)}}
-.snowcap{position:absolute;left:5px;top:-13px;width:calc(100% - 10px);height:36px;pointer-events:none;overflow:visible;filter:none}
+
 .wrap{position:relative}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
@@ -165,8 +163,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<div id="room" aria-hidden="true"><div id="sky"><svg viewBox="0 0 400 96" preserveAspectRatio="none"><path d="M0 46Q50 18 112 40T230 34T330 26T400 44V96H0z" fill="#a9c8e8"/><path d="M0 70Q60 44 140 62T280 58T400 66V96H0z" fill="#cfe0f3"/></svg></div></div><canvas id="flakes" aria-hidden="true"></canvas>
-<div class="wrap">
+<div id="room" aria-hidden="true"><div id="sky"><svg id="guides" viewBox="0 0 3802 1550" fill="none" stroke="#fff"><path d="M-9000 30H9000M-9000 312H9000M-9000 1520H9000" stroke-opacity=".36" vector-effect="non-scaling-stroke"/><path d="M-9000 1319H9000M0 -9000V9000M424 -9000V9000M830 -9000V9000M1238 -9000V9000M1597 -9000V9000M2303 -9000V9000M3511 -9000V9000M3802 -9000V9000" stroke-opacity=".25" vector-effect="non-scaling-stroke"/><circle cx="3701" cy="1419" r="261" stroke-opacity=".55" vector-effect="non-scaling-stroke"/><path d="M-32 -2h64v64h-64zM2271 -2h64v64h-64zM3770 -2h64v64h-64zM-32 1488h64v64h-64z" fill="#fff" stroke="none"/></svg></div></div><div class="wrap">
   <header>
     <div class="brand">Tafaseel<span>.Studio</span></div>
     <a class="round" href="https://www.tiktok.com/@tafasel_studio0" target="_blank" rel="noopener" aria-label="صفحتنا على تيك توك" style="width:48px;height:48px;padding:0;border-radius:50%;justify-content:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
@@ -255,7 +252,7 @@ const WA='966558138817', wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)
 const waIcon='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.3 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5.1.2 1.7 2.6 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.3z"/></svg>';
 /* the designs: add one here and it gets its own card, panel and link */
 const ITEMS=[
- {id:'spider',src:'demo.html',wall:'#e6e6e8',title:'مشغّل العنكبوت',tag:'قالب جاهز',price:'29 ر.س',was:'49',
+ {id:'spider',src:'demo.html',wall:'#e6e6e8',title:'مشغّل العنكبوت',tag:'قالب جاهز',
   text:'أضف لمسة من المرح والتشويق إلى تجربة الاستماع! عنكبوت صغير يتدلّى بخيطه ليقدّم لك الأغنية التالية كلما انتهت الأغنية الحالية. تجربة تفاعلية مبتكرة تجمع بين التصميم اللافت والمؤثرات الحركية، لتجعل التنقل بين الأغاني أكثر متعة.',tip:'اضغط «التالي» وشاهد العنكبوت',
   facts:['يعمل دون اتصال بالإنترنت','متوافق مع جهازين','دون اشتراك'],main:['اطلب القالب','spider.html#order'],more:['جميع التفاصيل','spider.html']},
  {id:'cv',src:'cv/index.html',wall:'#e9e6e1',title:'بطاقة السيرة الذاتية التفاعلية',tag:'ثلاثي الأبعاد',
@@ -295,7 +292,7 @@ const probe=document.createElement('div');probe.style.cssText='position:fixed;to
 function place(){const W=root.clientWidth,H=innerHeight,g=8,set=(k,v)=>root.style.setProperty(k,v+'px');
   if(W>=820&&H>=480){const w=Math.min(1120,W-48),h=Math.min(720,H-48),s=Math.min(400,w*.4),l=(W-w)/2,t=(H-h)/2;
     root.style.setProperty('--sl',l+'px');set('--l',l);set('--t',t);set('--wd',w-s-g);set('--h',h);set('--st',t);set('--sw',s);set('--sh',h);$('sheet').style.left=l+w-s+'px'}
-  else{const t=Math.max(g,probe.offsetHeight),h=Math.round(Math.max(H*(cur>=0&&ITEMS[cur].how?.35:.43),Math.min((W-2*g)*1.16,H-t-g-(cur>=0&&ITEMS[cur].how?440:cur>=0&&ITEMS[cur].price?356:372))));
+  else{const t=Math.max(g,probe.offsetHeight),h=Math.round(Math.max(H*(cur>=0&&ITEMS[cur].how?.35:.43),Math.min((W-2*g)*1.16,H-t-g-(cur>=0&&ITEMS[cur].how?440:cur>=0&&ITEMS[cur].id==='spider'?356:372))));
     set('--l',g);set('--t',t);set('--wd',W-2*g);set('--h',h);set('--st',t+h+g);set('--sw',W-2*g);set('--sh',H-t-h-2*g);$('sheet').style.left=''}}
 function flip(d,from,ms){const to=d.stage.getBoundingClientRect();if(still.matches||!to.width)return;
   return d.stage.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${from.width/to.width},${from.height/to.height})`},{transform:'none'}],{duration:ms,easing:'cubic-bezier(.22,.9,.24,1)'})}
@@ -429,21 +426,8 @@ const siteHash=()=>SITES.findIndex(d=>'#'+d.id===location.hash);
 function route(first){const i=fromHash(),k=siteHash();if(k>=0){openWall(true,k);return openSite(k,true)}closeSite(true);if(location.hash==='#websites')return openWall(true);closeWall(true);if(i>=0)open(i,true);else if(!first)close(true)}
 addEventListener('popstate',()=>route());route(true);
 
-const NSg='http://www.w3.org/2000/svg';let ft=0;
-/* falling snow, behind everything */
-const fc=$('flakes'),fk=fc.getContext('2d');let FL=[],fw=0,fh=0;
-function flakes(){const w=root.clientWidth,h=innerHeight;if(w===fw&&Math.abs(h-fh)<120)return;fw=w;fh=h;fc.width=w;fc.height=h;const n=Math.min(110,Math.round(w*h/7000));FL=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:.8+Math.random()*2.1,v:16+Math.random()*30,p:Math.random()*6.28}))}
-function snowfall(dt){fk.clearRect(0,0,fw,fh);fk.fillStyle='#fff';for(const f of FL){f.y+=f.v*dt*(.6+f.r*.35);f.x+=Math.sin(ft*.8+f.p)*dt*9;if(f.y>fh+4){f.y=-4;f.x=Math.random()*fw}fk.globalAlpha=.35+f.r*.24;fk.beginPath();fk.arc(f.x,f.y,f.r,0,6.283);fk.fill()}}
-let fl_=0;
-function winter(t){requestAnimationFrame(winter);const dt=Math.min(.04,(t-fl_)/1000);if(cur>=0||site||wallOn||document.hidden){fl_=t;return}if(t-fl_<15)return;fl_=t;ft+=dt;snowfall(dt)}
-/* snow settles along the top of each card */
-const capFor=(w,seed)=>{let r=seed;const R_=()=>(r=(r*16807)%2147483647)/2147483647;let x=20,pts=[];while(x<w-22){let n=x+30+R_()*42;if(w-20-n<24)n=w-20;pts.push([x,n]);x=n}
-  const top=pts.map(([a,b])=>`Q${(a+b)/2} ${1+R_()*4} ${b} ${6+R_()*3}`).join('');let dn='';for(const [a,b] of pts.slice().reverse())dn+=`Q${(a+b)/2} ${19+R_()*15} ${a} ${17+R_()*4}`;
-  return `<path d="M0 27Q3 9 20 7${top}Q${w-3} 9 ${w} 27Q${w-7} 31 ${w-20} 20${dn}Q8 31 0 27z" fill="#fff"/><path d="M${w} 27Q${w-7} 31 ${w-20} 20${dn}Q8 31 0 27" fill="none" stroke="#b5cdea" stroke-width="2.200" stroke-linecap="round" opacity=".85"/>`};
-function caps(){[...slots,...document.querySelectorAll('.capped')].forEach((n,i)=>{let c=n.querySelector(':scope>.snowcap');if(!c){c=document.createElementNS(NSg,'svg');c.setAttribute('class','snowcap');c.setAttribute('aria-hidden','true');n.append(c)}const w=n.offsetWidth-10;c.setAttribute('viewBox',`0 0 ${w} 36`);c.innerHTML=capFor(w,77+i*31)})}
-function horizon(){const r=$('hero').getBoundingClientRect();$('sky').style.height=r.bottom+scrollY+'px';flakes();caps()}
+function horizon(){$('sky').style.height=($('hero').getBoundingClientRect().bottom+scrollY)*1.9+'px';const m=document.querySelector('.tfs').getBoundingClientRect();$('guides').style.cssText=`left:${m.left}px;top:${m.top+scrollY}px;width:${m.width}px;height:${m.height}px`}
 addEventListener('resize',horizon);horizon();document.fonts?.ready.then(()=>{horizon();seat()});
-if(still.matches)snowfall(.01);else requestAnimationFrame(winter)
 }
 </script>
 </body>
