@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>if(/\/dawai$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
+<title>دوائي</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دوائي"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="دوائي"><meta property="og:description" content="متتبّع دواء عربي على هيئة شريط واقعي.">
+<script>/* embedded in the gallery: the parent pauses previews that are off screen and says when one is opened */
+(()=>{const r=requestAnimationFrame.bind(window);let on=true,q=[];
+window.requestAnimationFrame=f=>on?r(f):(q.push(f),0);
+addEventListener('message',e=>{if(e.source!==parent||!e.data)return;
+ if('run' in e.data){on=!!e.data.run;if(on){const w=q;q=[];w.forEach(f=>r(f))}window.__run=on}
+ if('open' in e.data)document.documentElement.classList.toggle('open',window.__open=!!e.data.open)});
+window.__run=true;window.__open=top===window;if(window.__open)document.documentElement.classList.add('open','solo');
+addEventListener('pointerdown',()=>parent!==window&&parent.postMessage({touched:1},'*'),true)})();
+</script>
+<meta name="claude:search" content="عرض تجريبي لتطبيق جوال يتتبّع حبوب اليوم، وعنصره الرئيسي شريط دواء واقعي من القصدير: اضغط مطوّلًا على كبسولة اليوم حتى ينشقّ القصدير فتسقط في الدرج ويُسجَّل وقتها، مع إمكانية التراجع، وزر «ذكّرني» يضيف موعدًا يوميًا إلى التقويم، ويمكن إضافة أدوية جديدة بالاسم والموعد ولون الكبسولة. Arabic right-to-left pill tracker demo with a realistic foil blister pack; also a medication reminder or blister pack animation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4e3e0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a0f18;--soft:#7d5257;--white:#fffaf8;--red:#b51f2c;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:#e3e3dc;color:var(--ink);font:500 16px/1.3 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+img,canvas{display:block;-webkit-user-drag:none}
+
+/* the phone: a drawn frame on a computer, the whole screen on a real phone */
+.stage{height:100%;display:grid;place-items:center}
+.phone{position:relative;flex:none;border-radius:66px;padding:16px;background:#050304;box-shadow:0 0 0 2px #7c3414,0 0 0 5px #d3693a,0 0 0 6px #8d411d,0 40px 60px -18px rgba(60,40,30,.42),0 8px 20px rgba(60,40,30,.18)}
+.phone::before,.phone::after{content:"";position:absolute;width:4px;background:#c25d31;border-radius:2px}
+.phone::before{left:-9px;top:158px;height:34px;box-shadow:0 66px 0 #c25d31,0 96px 0 #c25d31,0 146px 0 #c25d31,0 176px 0 #c25d31}
+.phone::after{right:-9px;top:252px;height:104px}
+.screen{position:relative;width:402px;height:874px;border-radius:52px;overflow:hidden;overflow:clip;isolation:isolate;display:flex;flex-direction:column}
+.bg{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .55s ease}
+.bg.on{opacity:1}
+.bg.iron{background:radial-gradient(130% 75% at 20% 0,#f8eae6,#f8eae6a8 30%,#f8eae640 60%,#f8eae612 82%,#f8eae600),linear-gradient(#f0dbd8,#dfbfbd)}
+.bg.vitd{background:radial-gradient(130% 75% at 20% 0,#fcf5e2,#fcf5e2a8 30%,#fcf5e240 60%,#fcf5e212 82%,#fcf5e200),linear-gradient(#f3e6c3,#e2c990)}
+.bg.b12{background:radial-gradient(130% 75% at 20% 0,#f6f6f7,#f6f6f7a8 30%,#f6f6f740 60%,#f6f6f712 82%,#f6f6f700),linear-gradient(#e6e6ea,#c9cad1)}
+.status{height:62px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 46px 0 32px;font-weight:600}
+.status svg{height:13px}
+.island{position:absolute;top:11px;left:50%;width:103px;height:33px;margin-left:-51px;border-radius:20px;background:#000;z-index:9}
+.home{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:var(--ink)}
+
+/* back to the gallery: only where there is room beside the drawn phone */
+.allw{position:fixed;top:18px;right:20px;z-index:30;min-height:44px;padding:0 18px;border-radius:22px;background:#fffaf8;display:flex;align-items:center;font-size:15px;font-weight:600;color:inherit;text-decoration:none}.bare .allw,.strip .allw{display:none}
+/* strip view: the pack and its tray alone, on the page's own background */
+.bare{background:#f4e3e0}.strip,.strip body{background:none}.strip .bg,.strip .head,.strip .title,.strip .chips,.strip .bell,.strip .tabs{display:none!important}
+.strip .screen{padding-top:0!important}.strip .main{padding:0 10px 12px}.strip .cell{touch-action:pan-y}.strip .pk{top:32px!important}.strip .ui{transition:opacity .45s}
+</style>
+<script>if(location.hash==='#strip')document.documentElement.classList.add('strip')</script>
+</head>
+<body>
+<a class="allw" href="../">جميع التصاميم</a>
+<div class="stage" id="stage"><div class="phone" id="phone"><div class="screen" id="screen">
+<div class="bg iron on"></div><div class="bg vitd"></div><div class="bg b12"></div>
+<div class="status" aria-hidden="true"><span>8:02</span><svg viewBox="0 0 72 13" fill="currentColor"><rect y="8" width="3" height="5" rx="1"/><rect x="5" y="5.5" width="3" height="7.5" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" width="3" height="13" rx="1"/><path d="M33 12.6 30.6 10a3.4 3.4 0 0 1 4.8 0zM28.7 8 27 6.200a8.500 8.500 0 0 1 12 0L37.300 8a6.100 6.100 0 0 0-8.600 0zM25.200 4.400 23.600 2.700a13.300 13.300 0 0 1 18.800 0l-1.600 1.700a11 11 0 0 0-15.600 0z"/><rect x="47.500" y="1" width="21" height="11" rx="3.400" fill="none" stroke="currentColor" opacity=".5"/><rect x="49.200" y="2.700" width="14" height="7.600" rx="1.900"/><path d="M70 4.500v4a2 2 0 0 0 0-4z" opacity=".5"/></svg></div>
+<div class="island" id="island" aria-hidden="true"></div>
+
+<style>
+.main{flex:1;display:flex;flex-direction:column;padding:0 24px;position:relative;transition:opacity .3s,transform .45s var(--ease)}
+.main.off{opacity:0;transform:scale(.96);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .3s,visibility 0s .2s}
+.head{display:flex;align-items:center;gap:10px;height:34px;flex:none}
+.av{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#7a2a37,#43101b);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.streak{margin-inline-start:auto;background:rgba(255,250,248,.62);border-radius:17px;height:32px;padding:0 13px;display:flex;align-items:center;font-size:14px;font-weight:600;white-space:nowrap}
+.me .av{display:none}.streak.zero{display:none}.me .tab:nth-child(3){display:none}
+.streak b{display:inline-grid;height:18px;overflow:hidden;margin-inline-end:4px;font-weight:700;line-height:18px}
+.streak b span{transition:transform .5s var(--ease)}
+.title{position:relative;height:64px;margin-top:9px;flex:none;font-size:24px;line-height:32px}
+.title>div,.lbl>span{position:absolute;top:0;inset-inline-start:0;white-space:nowrap;max-width:100%}.title b,.title i{overflow:hidden;text-overflow:ellipsis}
+.title b{font-weight:600;display:block}.title i{font-style:normal;font-weight:400;color:var(--soft);display:block}
+.chips{display:flex;gap:7px;margin-top:9px;flex:none;align-items:center}
+.chip{height:36px;border-radius:18px;padding-inline:10px 11px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px;background:rgba(255,250,248,.34);transition:background .3s,box-shadow .3s;white-space:nowrap}
+.chip.on{background:var(--white);box-shadow:0 5px 12px -3px rgba(90,30,40,.28)}
+.chip img{width:25px;height:11px;flex:none;object-fit:cover;filter:drop-shadow(0 1px 1px rgba(60,20,20,.3))}
+.chip span{display:block;line-height:16px;text-align:start}.chip small{display:block;font-size:11.500px;line-height:12px;font-weight:500;color:var(--soft)}.chip.done small{display:none}
+.chip svg{width:12px;height:12px;display:none}.chip.done svg{display:block;animation:tick .4s var(--ease)}
+@keyframes tick{from{transform:scale(0) rotate(-30deg)}}
+.plus{margin-inline-start:auto;width:36px;height:36px;border-radius:50%;background:rgba(255,250,248,.34);display:grid;place-items:center;flex:none}
+.plus svg{width:14px}
+@media(max-width:399px){.lbl,.act{font-size:14.500px!important}.row{gap:11px}.chips{gap:4px}.chip{font-size:13px;gap:4px;padding-inline:7px 8px}.chip img{width:20px;height:9px}.chip svg{width:10px;flex:none}.title{font-size:22.500px}}
+</style>
+<main class="main" id="main">
+ <header class="head ui"><span class="av" aria-hidden="true">ن</span><span id="date" style="font-weight:600;white-space:nowrap">الخميس 17 ديسمبر</span><span class="streak"><b><span>8</span><span>9</span></b>أيام متتالية</span></header>
+ <h1 class="title ui" id="title" aria-live="polite"></h1>
+ <div class="chips ui" id="chips"></div>
+
+<style>
+.bell{position:absolute;z-index:4;top:26px;right:-24px;width:calc((100% + 48px - var(--pw,267px))/2);min-width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:auto;color:var(--ink);text-decoration:none;font-size:13px;line-height:18px;font-weight:600;cursor:pointer}
+.bell span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--white);box-shadow:0 5px 12px -3px rgba(90,30,40,.3)}
+.bell svg{width:22px;height:22px;transform-origin:50% 10%}.bell.go2 svg{animation:bell .9s ease-out}.bell:active span{transform:scale(.94)}
+@keyframes bell{15%{transform:rotate(16deg)}32%{transform:rotate(-14deg)}50%{transform:rotate(9deg)}68%{transform:rotate(-6deg)}84%{transform:rotate(3deg)}}
+.mid{flex:1;position:relative;z-index:3;perspective:1100px;pointer-events:none}
+.pk{position:absolute;left:50%;top:16px;width:267px;height:421px;margin-left:-133.500px;transform-origin:50% 0;will-change:transform;transform-style:preserve-3d}
+.pk .in{position:absolute;inset:0;border-radius:13px;will-change:transform;box-shadow:0 1px 2px rgba(70,20,30,.35),0 8px 14px -4px rgba(110,50,60,.32),0 26px 34px -10px rgba(120,60,68,.42)}
+.pk img.p{position:absolute;inset:0;width:100%;height:100%;border-radius:13px;pointer-events:none}
+.pk canvas{position:absolute;width:116px;height:62px;pointer-events:none}
+.print{position:absolute;color:#4a1a25;font-weight:700;line-height:1.200;pointer-events:none;white-space:nowrap}
+.day{left:0;right:0;text-align:center;font-size:14.500px;transform:translateY(-50%)}
+.cell{position:absolute;width:96px;height:50px;transform:translate(-50%,-50%);border-radius:25px;pointer-events:auto;touch-action:none}
+.ring{position:absolute;width:92px;height:45px;margin:-22.500px 0 0 -46px;transition:opacity .22s;pointer-events:none}
+.ring::after{content:"";position:absolute;inset:0;border-radius:23px;border:1.700px solid var(--red);animation:ring 2.400s ease-in-out infinite}
+@keyframes ring{50%{transform:scale(1.045,1.080);opacity:.55}}
+.nring{position:absolute;width:92px;height:45px;margin:-22.500px 0 0 -46px;border-radius:23px;border:1.600px solid rgba(181,31,44,.62);background:rgba(181,31,44,.05);pointer-events:none;opacity:0;transform:scale(1.12);transition:opacity .4s,transform .6s var(--ease)}
+.when{position:absolute;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transform:translateY(-50%) scale(.8);transition:opacity .35s,transform .55s var(--ease)}
+.when b{display:inline-block;background:#fffaf8;color:#9c1a27;font-size:13px;line-height:20px;font-weight:700;padding:0 8px;border-radius:10px;box-shadow:0 1px 3px rgba(70,20,30,.3);white-space:nowrap}
+.day.nx{transition:transform .55s var(--ease)}
+.pk.nexton .nring{opacity:1;transform:none}.pk.nexton .when{opacity:1;transform:translateY(-50%)}.pk.nexton .day.nx{transform:translateY(calc(-50% - 12px))}
+.sheen{position:absolute;inset:0;border-radius:13px;overflow:hidden;pointer-events:none}
+.sheen::after{content:"";position:absolute;inset:0;border-radius:13px;box-shadow:inset 0 0 0 1.300px rgba(255,255,255,.72),inset 0 2px 2px rgba(255,255,255,.5)}
+.sheen i{position:absolute;top:-20%;bottom:-20%;left:22%;width:56%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.24) 50%,transparent);will-change:transform}
+</style>
+ <div class="mid" id="mid"><a class="bell ui" id="bell" role="button" tabindex="0" draggable="false"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg></span>ذكّرني</a></div>
+
+<style>
+.flyer,.big{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;opacity:0}
+.flyer{width:68px;height:30px;z-index:2;filter:drop-shadow(0 5px 5px rgba(90,30,40,.3))}
+.big{width:274px;height:120.900px;z-index:6}
+.bshade{position:absolute;left:0;top:0;width:220px;height:60px;z-index:0;border-radius:50%;background:radial-gradient(closest-side,rgba(110,50,60,.34),transparent);opacity:0;pointer-events:none}
+.traybox{height:56px;flex:none;position:relative;z-index:1;margin-bottom:14px;filter:drop-shadow(0 8px 10px rgba(120,60,70,.2))}
+.tray{position:absolute;left:0;right:0;bottom:0;height:112px;background:var(--white);will-change:transform}
+.row{position:absolute;left:0;right:0;height:56px;padding:0 9px;display:flex;align-items:center;gap:13px}
+.row.two{top:50px;padding-inline:18px 9px;transition:opacity .25s}
+.slot{width:76px;height:38px;border-radius:19px;flex:none;position:relative;background:#ead9d7;box-shadow:inset 0 2px 5px rgba(90,40,45,.34),inset 0 -1px 0 #fff}
+.slot canvas{position:absolute;left:4px;top:4px;width:68px;height:30px;opacity:0;transition:opacity .25s;filter:drop-shadow(0 2px 2px rgba(80,30,30,.35))}
+.slot canvas.on{opacity:1}.slot canvas.snap{transition:none}
+.lbl{position:relative;flex:1;height:20px;line-height:20px;font-size:15.500px}
+.act{height:44px;padding:0 10px;font-weight:600;font-size:15px;white-space:nowrap;border-radius:14px}
+.act:active{opacity:.5}
+.buy{height:36px;padding:0 17px;border-radius:18px;background:#360a14;color:#fff;font-weight:600;font-size:14.500px;transition:background .3s,color .3s;flex:none}
+.buy.un{background:#efdfdc;color:var(--ink)}
+.two .t{flex:1;font-size:14.500px;line-height:17px;font-weight:600;position:relative;height:36px}
+.two .t span{position:static;display:block}.two .t small{font-size:13px;font-weight:400;color:var(--soft);display:block}
+</style>
+ <div class="traybox ui" id="traybox"><div class="tray" id="tray">
+  <div class="row"><div class="slot" id="slot"></div><div class="lbl" id="lbl" aria-live="polite"></div><button class="act" id="act"></button></div>
+  <div class="row two" id="two"><div class="t"><span id="o1"></span><small id="o2"></small></div><button class="buy" id="buy"></button></div>
+ </div></div>
+</main>
+<canvas class="flyer" id="flyer" width="204" height="90"></canvas>
+<div class="bshade" id="bshade"></div><canvas class="big" id="big" width="748" height="330"></canvas>
+
+<style>
+.view{position:absolute;left:0;right:0;top:62px;bottom:86px;padding:0 24px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .2s,transform .3s,visibility 0s .2s;z-index:4;overflow-y:auto}
+.view.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s .08s,transform .5s var(--ease) .08s}
+.view h2{font-size:24px;line-height:33px;font-weight:600;letter-spacing:0}.view h2 i{display:block;font-style:normal;font-weight:400;color:var(--soft)}
+.card{background:var(--white);border-radius:24px;padding:16px 18px;margin-top:16px;box-shadow:0 10px 18px -8px rgba(120,60,70,.28)}
+.wk{display:grid;grid-template-columns:92px repeat(7,minmax(0,1fr));gap:9px 5px;align-items:center;font-size:14px;font-weight:600}
+.wk u{text-decoration:none;text-align:center;color:var(--soft);font-weight:500;font-size:13px}
+.wk s{height:13px;border-radius:7px;background:#ecdfdc;box-shadow:inset 0 1px 2px rgba(90,40,45,.25);display:block}
+.wk s.y{box-shadow:inset 0 2px 1px rgba(255,255,255,.5),0 1px 2px rgba(60,20,20,.3)}
+.wk s.m{background:none;box-shadow:inset 0 0 0 1.500px var(--red)}
+.ln{display:flex;align-items:center;gap:12px;min-height:52px}.ln+.ln{border-top:1px solid #f0e3e0}
+.ln div{flex:1;font-weight:600;line-height:19px}.ln small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.ln img{width:46px;height:20px;object-fit:cover}
+.sw{width:50px;height:30px;border-radius:15px;background:#dccbc8;position:relative;transition:background .25s;flex:none}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(60,20,20,.3);transition:transform .35s var(--ease)}
+.sw[aria-checked=true]{background:#5a1523}.sw[aria-checked=true]::after{transform:translateX(-20px)}
+.tabs{display:flex;flex:none;height:86px;padding:0 24px;z-index:5;position:relative}
+.tab{flex:1;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:14px;color:var(--soft);transition:color .2s;position:relative}
+.tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current=page]{color:var(--ink);font-weight:600}
+.dot{position:absolute;top:4px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:#d02735;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.800,.5,1)}.dot.on{transform:none}
+.ui{transition:opacity .45s}.intro .ui{opacity:0}
+
+/* a real phone */
+.bare .phone{padding:0;border-radius:0;box-shadow:none;width:100%;height:100%;background:none}
+.bare .phone::before,.bare .phone::after,.bare .status,.bare .island,.bare .home{display:none}
+.bare .screen{width:100%;height:100%;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.bare .stage{display:block}
+.bare .tabs{height:calc(56px + env(safe-area-inset-bottom,0px))}
+.bare .view{top:calc(14px + env(safe-area-inset-top,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+.bare .traybox{margin-bottom:8px}
+@media(max-height:700px){.bare .title{margin-top:7px;height:56px;line-height:28px}.bare .chips{margin-top:6px}.bare .pk{top:11px}}
+@media(prefers-reduced-motion:reduce){.ring::after{animation:none}.pk{transition:opacity .3s}.view,.main{transform:none!important}}
+</style>
+<section class="view" id="v1" aria-label="السجل"></section>
+<section class="view" id="v2" aria-label="الطلبات"></section>
+<section class="view" id="v3" aria-label="حسابي"></section>
+<style>
+.chipr{display:flex;gap:7px;flex:1;overflow-x:auto;scrollbar-width:none;margin:-6px -24px -14px 0;padding:6px 24px 14px 12px;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent 1px,#000 18px);mask-image:linear-gradient(90deg,transparent 1px,#000 18px)}
+.chipr::-webkit-scrollbar{display:none}.chip{flex:none}
+@media(max-width:399px){.chipr{gap:4px}}
+.veil{position:absolute;inset:0;z-index:20;background:rgba(58,15,24,.34);opacity:0;pointer-events:none;transition:opacity .3s}.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--white);border-radius:30px 30px 0 0;padding:14px 22px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s;max-height:96%;overflow-y:auto}
+.sheet.on{transform:none;visibility:visible;transition:transform .5s var(--ease)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;height:40px}.sheet h2{font-size:21px;font-weight:600}
+.fx{width:44px;height:44px;margin-inline-end:-10px;display:grid;place-items:center}.fx svg{width:15px}
+.prev{display:flex;align-items:center;gap:14px;background:#f1e3e0;border-radius:22px;padding:9px 11px;margin:4px 0 12px;box-shadow:inset 0 2px 5px rgba(90,40,45,.2)}
+.prev canvas{width:102px;height:45px;flex:none;filter:drop-shadow(0 3px 3px rgba(80,30,30,.35))}
+.prev b,.prev small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prev b{font-weight:600}.prev small{font-size:14px;color:var(--soft)}
+.fl{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;margin-bottom:10px;font-size:15px;font-weight:600}
+.fl>div{display:flex;gap:7px}
+.sheet input{-webkit-user-select:text;user-select:text;font:500 16px/1.3 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);height:44px;border:1.500px solid #e6d3cf;border-radius:14px;background:#fff;padding:0 13px;width:100%;outline-offset:1px;-webkit-appearance:none;appearance:none}
+.sheet input::placeholder{color:#a98a8c}
+.pk2{height:44px;border-radius:14px;padding:0 11px;background:#f4e8e5;font-size:14.500px;font-weight:600;flex:none;transition:background .2s,color .2s}
+.pk2[aria-pressed=true]{background:#5a1523;color:#fff}
+#ftimes input{flex:1;text-align:center;padding:0 6px;direction:ltr}#ftimes{gap:5px}#ftimes .pk2{padding:0 9px}
+.cols{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important}
+.sk{height:44px;border-radius:14px;display:grid;place-items:center;transition:background .2s,box-shadow .2s}.sk img{width:38px;height:17px;object-fit:cover;filter:drop-shadow(0 1px 1.500px rgba(60,20,20,.35))}
+.sk[aria-pressed=true]{background:#f4e8e5;box-shadow:inset 0 0 0 1.800px #5a1523}
+.go{width:100%;height:52px;border-radius:26px;background:#360a14;color:#fff;font-weight:600;font-size:17px;margin-top:2px}.go:disabled{opacity:.6}
+.err{color:#b01525;font-size:14px;min-height:20px;line-height:20px;text-align:center;font-weight:600}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+<div class="veil" id="veil"></div>
+<form class="sheet" id="sheet" role="dialog" aria-label="إضافة دواء" autocomplete="off" novalidate>
+ <header><h2>دواء جديد</h2><button type="button" class="fx" id="fx" aria-label="إغلاق"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.500 1.500l11 11M12.500 1.500l-11 11"/></svg></button></header>
+ <div class="prev"><canvas id="fcap" width="204" height="90"></canvas><div style="flex:1"><b id="fp1"></b><small id="fp2"></small></div></div>
+ <label class="fl" for="fname">الاسم<input id="fname" maxlength="16" placeholder="مثال: أوميغا 3" enterkeyhint="done"></label>
+ <div class="fl"><label for="fdose">الجرعة</label><div><input id="fdose" inputmode="decimal" maxlength="6" placeholder="اختياري"><span id="funit" style="display:flex;gap:5px;flex:none"><button type="button" class="pk2">ملغ</button><button type="button" class="pk2">مكغ</button><button type="button" class="pk2">وحدة</button></span></div></div>
+ <div class="fl"><label for="ftime">الموعد</label><div id="ftimes"><button type="button" class="pk2" data-t="08:00">8 ص</button><button type="button" class="pk2" data-t="13:00">1 م</button><button type="button" class="pk2" data-t="20:00">8 م</button><input id="ftime" type="time" value="20:00"></div></div>
+ <div class="fl"><span>اللون</span><div class="cols" id="fcol"></div></div>
+ <p class="err" id="ferr" role="alert"></p>
+ <button class="go" id="fgo">أضف الشريط</button>
+</form>
+<nav class="tabs ui" id="tabs">
+ <button class="tab" aria-current="page"><svg viewBox="0 0 24 24"><path d="M11 7.500H7.500a4.500 4.500 0 0 0 0 9H11zM13 7.500h3.500a4.500 4.500 0 0 1 0 9H13z" fill="currentColor" stroke="none"/></svg>اليوم</button>
+ <button class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3.500"/><path d="M3 10h18M8 2.500V6M16 2.500V6"/></svg>السجل</button>
+ <button class="tab"><svg viewBox="0 0 24 24"><path d="M12 2.500 20.500 7v10L12 21.500 3.500 17V7zM3.500 7 12 11.500 20.500 7M12 11.500v10"/></svg>الطلبات<span class="dot" id="dot"></span></button>
+ <button class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="4.200"/><path d="M4 21c0-4.500 3.500-6.500 8-6.500s8 2 8 6.500"/></svg>حسابي</button>
+</nav>
+<div class="home" aria-hidden="true"></div>
+</div></div></div>
+
+<script>
+{
+const STRIP=document.documentElement.classList.contains('strip');
+const $=i=>document.getElementById(i), RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- what is in the packs ---------- */
+const DAYS=['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'], TODAY=3;
+const COLX=[49,218], ROWY=i=>36+51.7*i;
+// full = pills still in the pack when the day starts; today = [column,row]; week 0 is this week
+const MEDS={
+ iron:{t:'08:00',at:'8 صباحًا',atShort:'8 ص',name:'حديد',print:'حديد 14 ملغ',sub:'14 كبسولة، واحدة يوميًا مع الطعام',lot:'تشغيلة 4417B',exp:'انتهاء 08/2028',week0:0,full:['1,1','0,3','0,4','0,5','0,6'],today:'0,3',color:'#cf2431'},
+ vitd:{t:'13:00',at:'1 ظهرًا',atShort:'1 ظهرًا',name:'فيتامين د',print:'فيتامين د 25 مكغ',sub:'14 كبسولة، واحدة يوميًا مع الطعام',lot:'تشغيلة 4093C',exp:'انتهاء 11/2028',week0:0,full:['0,3','0,4','0,5','0,6'],today:'0,3',color:'#f2a81d'},
+ b12:{t:'08:00',at:'8 صباحًا',atShort:'8 ص',name:'ب12',print:'فيتامين ب12، 50 مكغ',sub:'14 كبسولة، واحدة يوميًا',lot:'تشغيلة 2280A',exp:'انتهاء 03/2029',week0:1,full:['1,4','1,5','1,6','0,0','0,1','0,2','0,3','0,4','0,5','0,6'],today:'1,3',color:'#fbfaf9'}};
+for(const k in MEDS)Object.assign(MEDS[k],{next:[+MEDS[k].today[0],+MEDS[k].today[2]+1],skin:k,days:DAYS,due:k==='iron',at2:k==='b12'?'8:01':'8:02'});
+/* the visitor's own medicines: {name,dose,unit,time,skin,start:'2026-12-27',taken:{'2026-12-27':'20:31'}} */
+const p2=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()), NOW=()=>new Date(), DAY0=iso(NOW());
+const shift=(id,n)=>{const [y,m,d]=id.split('-').map(Number);return iso(new Date(y,m-1,d+n,12))}, wday=id=>{const [y,m,d]=id.split('-').map(Number);return (new Date(y,m-1,d,12).getDay()+6)%7};
+const gap=(a,b)=>{const t=q=>{const [y,m,d]=q.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((t(b)-t(a))/864e5)};
+let SAVED=[];try{SAVED=JSON.parse(localStorage.getItem('dawai_meds'))||[]}catch(e){}
+SAVED=(Array.isArray(SAVED)?SAVED:[]).filter(o=>o&&o.name&&/^\d\d:\d\d$/.test(o.time)).slice(0,8);
+const ME=!STRIP&&SAVED.length>0;if(ME)document.documentElement.classList.add('me');
+const KEYS=ME?[]:Object.keys(MEDS), MAX=8;
+const cellId=i=>(i>6?0:1)+','+i%7, cellNo=id=>(id[0]==='1'?0:7)+ +id[2];
+// plastic colours a new pack can have
+const SKINS={blue:['أزرق','#2f6fd6','#eaf1fb','#d5e2f4','#b3c8e6'],green:['أخضر','#2e9a58','#ebf6ee','#d6eadc','#b3d3bf'],violet:['بنفسجي','#7b49c6','#f3eefb','#e4daf3','#cbbce4'],pink:['وردي','#e4648d','#fdeff3','#f8dbe4','#ebbacb'],orange:['برتقالي','#ec7224','#fdf1e6','#f8dfc8','#ecc19d'],white:['أبيض','#fbfaf9','#f6f6f7','#e6e6ea','#c9cad1']};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function clock(t,short){const [h,m]=t.split(':').map(Number),n=(h%12||12)+(m?':'+String(m).padStart(2,'0'):'');return n+' '+(short?(h<12?'ص':'م'):h<12?'صباحًا':h<15?'ظهرًا':h<18?'عصرًا':'مساءً')}
+const st={med:'iron',done:{iron:false,vitd:false,b12:true},offer:false,order:{iron:false,vitd:false},msg:null,sound:true,buzz:true,tab:0};
+
+/* ---------- pictures ---------- */
+const img={}, load=n=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>r(i);i.src='img/'+n+'.webp';img[n]=i});
+
+/* ---------- sound: foil ticks, the pop, the capsule on the tray ---------- */
+let ac,nz;
+function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+ if(!nz){nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch(e){}}
+function hiss(at,len,freq,q,vol){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+ g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f).connect(g).connect(ac.destination);s.start(at,Math.random()*.8,len+.02)}
+function tone(at,f0,f1,len,vol,type='sine'){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+len);
+ g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len+.02)}
+function play(k){if(!st.sound||!ac||ac.state!=='running')return;const t=ac.currentTime+.002,r=Math.random;
+ if(k==='tick')hiss(t,.012+r()*.02,3500+r()*5000,3,.10+r()*.12);
+ if(k==='pop'){tone(t,320,80,.075,.5);hiss(t,.022,2300,.8,.75);for(let i=0;i<9;i++)hiss(t+.015+r()*.15,.01+r()*.02,4000+r()*6000,2.5,.22*(1-i/12))}
+ if(k==='land'){tone(t,900,520,.035,.16,'triangle');hiss(t,.012,3000,2,.18)}
+ if(k==='slot'){tone(t,520,300,.05,.13,'triangle')}
+ if(k==='no'){tone(t,190,140,.07,.16);tone(t+.09,170,120,.08,.13)}
+ if(k==='slide')hiss(t,.16,1500,.6,.05)}
+const buzz=p=>{if(st.buzz&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+
+/* ---------- springs: every moving thing can be sent somewhere else mid-flight ---------- */
+const all=[];
+function S(x,k=220,c=24){const s={x,v:0,t:x,k,c,to(t){this.t=t;run();return this},set(x){this.x=this.t=x;this.v=0;run();return this},hit(v){if(!RM){this.v+=v;run()}return this}};all.push(s);return s}
+let raf=0,last=0; const jobs=new Set();
+function run(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+function loop(now){
+ let dt=Math.min(.04,(now-last)/1000);last=now;let busy=false;
+ for(const s of all){if(s.x===s.t&&!s.v)continue;
+  if(RM){s.x=s.t;s.v=0;busy=true;continue}
+  for(let n=4,h=dt/4;n--;){s.v+=(-s.k*(s.x-s.t)-s.c*s.v)*h;s.x+=s.v*h}
+  if(Math.abs(s.x-s.t)<.002&&Math.abs(s.v)<.02){s.x=s.t;s.v=0}busy=true}
+ for(const j of [...jobs]){if(j(dt)===false)jobs.delete(j);busy=true}
+ draw();raf=busy?requestAnimationFrame(loop):0}
+const add=j=>{jobs.add(j);run()};
+
+/* ---------- build the packs ---------- */
+const packs={}, mid=$('mid');
+function packHTML(m,src){return `<div class="in"><img class="p" src="img/${src}.webp" alt="" draggable="false">
+ ${m.days.map((d,i)=>`<span class="print day${m.next&&i===m.next[1]?' nx':''}" style="top:${ROWY(i)}px">${d}</span>`).join('')}
+ <span class="print" style="right:17px;top:375px;font-size:14.5px">${m.print}</span><span class="print" style="right:17px;top:395px;font-size:10px;font-weight:600">${m.sub}</span>
+ <span class="print" style="left:17px;top:380px;font-size:9px">${m.lot}</span><span class="print" style="left:17px;top:397px;font-size:9px">${m.exp}</span>`}
+{const n=document.createElement('div');n.className='pk';n.id='next';n.setAttribute('aria-hidden','true');n.style.visibility='hidden';n.innerHTML=packHTML(MEDS.iron,'pack_next')+'</div>';mid.append(n)}
+/* torn foil was photographed on one bubble; elsewhere its edges fade into the pack */
+let soft_;function feather(c,left){if(!soft_){soft_=document.createElement('canvas');soft_.width=348;soft_.height=186;const x=soft_.getContext('2d');for(let i=0;i<24;i++){x.globalAlpha=.16;x.beginPath();const d=2+i*1.15;x.roundRect?x.roundRect(d,d,348-2*d,186-2*d,72):x.rect(d,d,348-2*d,186-2*d);x.fill()}}
+ c.save();c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.drawImage(soft_,0,0);if(left)c.clearRect(0,0,27,186);c.restore()}
+function build(k){const m=MEDS[k],el=document.createElement('div');el.className='pk';const [tc,tr]=m.today.split(',').map(Number),tx=COLX[tc],ty=ROWY(tr);
+ let h=packHTML(m,'pack_'+m.skin)+`<canvas width="348" height="186" style="left:${tx-58}px;top:${ty-31}px"></canvas><div class="sheen"><i></i></div>`;
+ if(k!=='b12')h+=`<div class="ring" style="left:${tx}px;top:${ty}px"></div>`;
+ if(m.next)h+=`<div class="nring" style="left:${COLX[m.next[0]]}px;top:${ROWY(m.next[1])}px"></div><span class="when" style="top:${ROWY(m.next[1])+11}px"><b>غدًا ${m.atShort}</b></span>`;
+ for(const id of m.gone||[])h+=`<canvas class="gone" width="348" height="186" style="left:${COLX[+id[0]]-58}px;top:${ROWY(+id[2])-31}px"></canvas>`;
+ for(let r=0;r<7;r++)for(let c=0;c<2;c++)h+=`<button class="cell" data-c="${c}" data-r="${r}" style="left:${COLX[c]}px;top:${ROWY(r)}px"></button>`;
+ el.innerHTML=h+'</div>';mid.append(el);
+ packs[k]={el,in:el.firstChild,cv:el.querySelector('canvas'),ring:el.querySelector('.ring'),sheen:el.querySelector('.sheen i'),tx,ty,
+  x:S(0,150,21),rz:S(0,260,13),rx:S(0,240,17),ry:S(0,240,17),sc:S(1,420,19),p:0,popped:k==='b12'||!!m.took,empty:false,drawn:-1,soft:m.own&&m.today!=='1,0'};
+ for(const g of el.querySelectorAll('.gone')){const c=g.getContext('2d'),left=parseFloat(g.style.left)<0;if(left)c.setTransform(-1,0,0,1,348,0);c.drawImage(img['press_'+m.skin],0,8*186,348,186,0,0,348,186);c.setTransform(1,0,0,1,0,0);feather(c,left)}
+ el.addEventListener('contextmenu',e=>e.preventDefault())}
+KEYS.forEach(build);
+const fit=S(1,200,26), exp=S(0,260,27), nx=S(0,120,17), nr=S(0,120,15), ny=S(0,120,17);
+const next=$('next');
+
+/* today's bubble: whole, dented step by step, or torn */
+function paint(k){const P=packs[k];if(k==='b12')return;const c=P.cv.getContext('2d'),sheet=img['press_'+MEDS[k].skin];if(!sheet||!sheet.width)return;
+ const key=P.empty?-2:P.popped?100:P.p;if(P.drawn===key)return;P.drawn=key;c.clearRect(0,0,348,186);
+ const f=(i,a)=>{c.globalAlpha=a;const mir=P.soft&&P.tx<133;if(mir)c.setTransform(-1,0,0,1,348,0);c.drawImage(sheet,0,i*186,348,186,0,0,348,186);c.setTransform(1,0,0,1,0,0)};
+ if(P.empty)f(9,1);else if(P.popped)f(8,1);else if(P.p>0){const q=clamp(P.p,0,1)*8,i=Math.floor(q),a=q-i;if(i>0)f(i-1,1);if(i<8)f(i,a)}
+ c.globalAlpha=1;if(P.soft)feather(c,P.tx<133)}
+
+/* ---------- sizes ---------- */
+let scaleUI=1, midH=500, W=402, Hh=874;
+function layout(){const bare=STRIP||innerWidth<=520||(innerHeight<=500&&matchMedia('(pointer:coarse)').matches);document.body.classList.toggle('bare',bare);
+ scaleUI=bare?1:Math.min(1,(innerHeight-28)/912);const ph=$('phone');ph.style.transform=bare?'':`scale(${scaleUI})`;ph.style.margin=bare?'':`${-(1-scaleUI)*453}px 0`;
+ W=$('screen').clientWidth;Hh=$('screen').clientHeight;midH=mid.clientHeight;refit(true)}
+function refit(now){const top=packs.iron.el.offsetTop,a=(midH-top-12-(open()?56:0))/421,s=clamp(Math.min(a,(W-48)/300),.45,1);mid.style.setProperty('--pw',267*s+'px');now?fit.set(s):fit.to(s)}
+const at=el=>{const r=el.getBoundingClientRect(),s=$('screen').getBoundingClientRect();return{x:(r.left+r.width/2-s.left)/scaleUI,y:(r.top+r.height/2-s.top)/scaleUI}};
+const cellAt=k=>{const m=at(mid),P=packs[k],f=fit.t;return{x:m.x+(P.tx-133.5)*f,y:m.y-midH/2+P.el.offsetTop+P.ty*f}};
+const slotAt=()=>{const b=at($('traybox'));return{x:W-24-9-38,y:b.y-(open()?56:0)}};
+const open=()=>st.med==='iron'&&st.done.iron&&(st.offer||st.order.iron);
+
+/* ---------- capsule sprites ---------- */
+function sprite(cv,name,cols,n,w,h,turn){const s=img[name];if(!s||!s.width)return;const i=((Math.round(turn*n)%n)+n)%n;if(cv._k===name+i)return;cv._k=name+i;
+ const c=cv.getContext('2d');c.clearRect(0,0,w,h);c.drawImage(s,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h)}
+const fly={on:false,k:'iron',x:0,y:0,s:1,rot:0,turn:0}, big={o:0,x:0,y:0,s:1,rot:0,turn:0};
+
+/* ---------- draw: transforms and opacity only ---------- */
+function draw(){
+ for(const k of KEYS){const P=packs[k],off=Math.abs(P.x.x)>=470;P.el.style.visibility=off?'hidden':'';if(off)continue;paint(k);
+  P.el.style.transform=`translate3d(${P.x.x}px,0,0) scale(${fit.x})`;
+  const lean=clamp(P.x.v*.0035,-7,7);
+  P.in.style.transform=`rotateX(${P.rx.x}deg) rotateY(${P.ry.x}deg) rotate(${P.rz.x+lean}deg) scale(${P.sc.x})`;
+  P.sheen.style.transform=`translate3d(${(P.ry.x*16+P.rz.x*14+P.x.x*.5)}px,0,0) skewX(-14deg)`}
+ const ip=packs.iron,vis=nx.x>-330&&Math.abs(ip.x.x)<470;next.style.visibility=vis?'':'hidden';
+ if(vis){next.style.transform=`translate3d(${ip.x.x+nx.x}px,${ny.x}px,0) scale(${fit.x})`;next.firstChild.style.transform=`rotate(${nr.x}deg)`}
+ if($('sheet').classList.contains('on'))sprite($('fcap'),'roll_'+form.skin,8,24,204,90,form.turn.x);
+ const e=exp.x;$('tray').style.transform=`translate3d(0,${(1-e)*56}px,0)`;$('tray').style.clipPath=`inset(0 0 ${Math.max(0,(1-e)*56)}px 0 round 28px)`;
+ const f=$('flyer');f.style.opacity=fly.on?1:0;if(fly.on){sprite(f,'roll_'+MEDS[fly.k].skin,8,24,204,90,fly.turn);f.style.transform=`translate3d(${fly.x-34}px,${fly.y-15}px,0) rotate(${fly.rot}deg) scale(${fly.s})`}
+ const b=$('big');b.style.opacity=big.o;$('bshade').style.opacity=big.o*clamp(big.s*1.1-.15,0,1);
+ if(big.o){sprite(b,'roll_big',8,32,748,330,big.turn);b.style.transform=`translate3d(${big.x-137}px,${big.y-60.5}px,0) rotate(${big.rot}deg) scale(${big.s})`;
+  $('bshade').style.transform=`translate3d(${big.x-104}px,${big.y+40*big.s}px,0) scale(${big.s})`}}
+
+/* ---------- words ---------- */
+function swap(box,html,tag){const cur=box.lastElementChild;if(cur&&cur._h===html)return;for(const o of [...box.children]){if(o!==cur)o.remove()}
+ const n=document.createElement(tag);n.innerHTML=html;n._h=html;box.append(n);
+ if(cur){cur.setAttribute('aria-hidden','true');const a=cur.animate(RM?[{opacity:1},{opacity:0}]:[{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(5px)',transform:'translateY(-5px)'}],{duration:180,easing:'ease-in',fill:'forwards'});a.onfinish=()=>cur.remove();
+  n.animate(RM?[{opacity:0},{opacity:1}]:[{opacity:0,filter:'blur(6px)',transform:'translateY(6px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:340,delay:90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}}
+function words(){const k=st.med;if(st.msg)return st.msg;
+ const next=`الجرعة التالية غدًا الساعة ${MEDS[k].at}.`;
+ if(k==='iron')return st.done.iron?['تمّت جرعة الخميس.',next]:['حان موعد حديد الخميس.','مع العصير، لا مع القهوة.'];
+ if(k==='vitd')return st.done.vitd?['تمّت جرعة فيتامين د.',next]:['موعد فيتامين د الساعة 1 ظهرًا.','يُفضَّل تناوله مع الغداء.'];
+ if(k==='b12')return['تمّت جرعة ب12 لهذا اليوم.',next];
+ const m=MEDS[k];if(ME&&!st.done[k])return m.due?[`حان موعد ${m.name}.`,`الجرعة ${m.pos+1} من 14 في هذا الشريط.`]:[`جرعة ${m.name} اليوم.`,`الموعد الساعة ${m.at}.`];
+ return st.done[k]?[`تمّت جرعة ${m.name}.`,next]:m.due?[`حان موعد ${m.name}.`,'هذه أول جرعة من شريط جديد.']:[`جرعة ${m.name} اليوم.`,`الموعد الساعة ${m.at}.`]}
+// a passing remark: afterwards the heading goes back to the next dose
+let msgT;function say(m){st.msg=m;clearTimeout(msgT);msgT=setTimeout(()=>{if(st.msg===m){st.msg=null;sync()}},4200)}
+const TICK='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="أُخذت"><path d="M1.500 6.500 4.500 9.500 10.500 2.800"/></svg>';
+const chipHTML=k=>`<button class="chip" data-k="${k}"><img src="img/pill_${MEDS[k].skin}.webp" alt=""><span>${MEDS[k].name}<small>${MEDS[k].at}</small></span>${TICK}</button>`;
+$('chips').innerHTML=`<div class="chipr" id="chipr">${KEYS.map(chipHTML).join('')}</div><button class="plus" id="plus" aria-label="إضافة دواء"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button>`;
+const slots={};function slot(k){const c=document.createElement('canvas');c.width=204;c.height=90;c.dataset.k=k;$('slot').append(c);slots[k]=c}
+KEYS.forEach(slot);
+function centre(k,smooth){const c=[...$('chipr').children].find(c=>c.dataset.k===k),b=$('chipr');if(!c)return;const x=c.getBoundingClientRect(),y=b.getBoundingClientRect();b.scrollBy({left:(x.left+x.width/2-y.left-y.width/2)/scaleUI,behavior:smooth&&!RM?'smooth':'auto'})}
+
+let landed={iron:false,vitd:false,b12:true};
+/* days in a row on which every medicine that had started was taken; today counts once it is finished */
+function streak(){const all=(id)=>{const on=KEYS.map(k=>MEDS[k].own).filter(o=>o.start<=id);return on.length&&on.every(o=>o.taken&&o.taken[id])};let n=0,id=all(DAY0)?DAY0:shift(DAY0,-1);while(n<999&&all(id)){n++;id=shift(id,-1)}
+ const e=document.querySelector('.streak'),t=n===1?'يوم واحد':n===2?'يومان متتاليان':n<11?n+' أيام متتالية':n+' يومًا متتاليًا';e.classList.toggle('zero',!n);if(e.textContent!==t)e.textContent=t;e.setAttribute('aria-label',t)}
+function sync(){const k=st.med,w=words();
+ swap($('title'),`<b>${w[0]}</b><i>${w[1]}</i>`,'div');
+ swap($('lbl'),st.done[k]?`<span style="font-weight:600">أُخذت الساعة ${ME?clock(MEDS[k].took||MEDS[k].t):MEDS[k].at2+' صباحًا'}</span>`:!MEDS[k].due?`الموعد ${MEDS[k].at}${k==='vitd'&&W>=400?'، مع الغداء':''}`:'اضغط مطوّلًا لإخراجها','span');
+ const a=$('act');a.textContent=st.done[k]?'تراجع':!MEDS[k].due?'خذها الآن':'تمّ أخذها';a.style.visibility=k==='b12'?'hidden':'';
+ document.querySelectorAll('.bg').forEach(b=>b.classList.toggle('on',b.classList.contains(MEDS[k].skin)));
+ document.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('on',c.dataset.k===k);c.classList.toggle('done',st.done[c.dataset.k]);c.setAttribute('aria-pressed',c.dataset.k===k)});
+ if(ME)streak();else document.querySelectorAll('.streak b span').forEach(s=>s.style.transform=`translateY(${st.done.iron?-18:0}px)`);
+ if(!ME)document.querySelector('.streak').setAttribute('aria-label',(st.done.iron?9:8)+' أيام متتالية');
+ for(const q of KEYS){slots[q].classList.toggle('on',q===k&&landed[q]);packs[q].el.classList.toggle('nexton',landed[q]);if(packs[q].ring)packs[q].ring.style.opacity=st.done[q]||packs[q].p>.02||!MEDS[q].due?0:'';}
+ const o=st.order.iron;$('o1').textContent=o?'تمّ الطلب، يصل السبت':'ينتهي هذا الشريط الأحد';$('o2').textContent=o?'قبل انتهاء هذا الشريط بيوم':'اطلب التالي ليصل السبت';$('buy').textContent=o?'إلغاء':'اطلب';$('buy').classList.toggle('un',o);
+ $('bell').setAttribute('aria-label',`ذكّرني بـ${MEDS[k].own?MEDS[k].own.name:MEDS[k].name} كل يوم الساعة ${MEDS[k].at}`);
+ $('two').style.opacity=open()?1:0;$('two').inert=!open();exp.to(open()?1:0);refit();
+ $('dot').classList.toggle('on',st.order.iron||st.order.vitd);
+ document.querySelectorAll('.cell').forEach(c=>{const m=c.closest('.pk'),q=KEYS.find(z=>packs[z].el===m),id=c.dataset.c+','+c.dataset.r,left=MEDS[q].full.includes(id)&&!(id===MEDS[q].today&&st.done[q]);
+  c.setAttribute('aria-label',`${MEDS[q].days[c.dataset.r]}، ${left?(id===MEDS[q].today?'جرعة اليوم، اضغط مطوّلًا لأخذها':'ما زالت في الشريط'):'أُخذت'}`);c.tabIndex=q===k?0:-1});
+ views()}
+
+/* ---------- pressing ---------- */
+let hold=null;
+function press(k,c,r,auto){wake();const P=packs[k],m=MEDS[k],id=c+','+r;if(k!==st.med)return;
+ const dx=(COLX[c]-133.5)/133.5,dy=(ROWY(r)-210)/210;
+ if(id===m.today&&!st.done[k]){if(hold||P.empty)return;hold={k,auto,t:0,next:.1};P.ry.to(dx*5);P.rx.to(-dy*5-1);P.sc.to(.985);if(st.msg){st.msg=null;sync()}if(P.ring)P.ring.style.opacity=0;add(holding);return}
+ const left=m.full.includes(id)&&!(id===m.today&&st.done[k]),day=m.days[r],tr=+m.today.split(',')[1];
+ if(!left){say([`جرعة ${day} مكتملة.`,'أُخرجت هذه الكبسولة من قبل.']);P.ry.hit(dx*40);P.rx.hit(-dy*40)}
+ else if(ME){const d=cellNo(id)-m.pos;say(d<0?[`لم تُسجَّل جرعة ${day}.`,'لا تضاعف الجرعة، واسأل الصيدلي.']:[d===1?'هذه جرعة الغد.':`هذه جرعة ${day}${d>6?' بعد القادم':''}.`,`واليوم هو ${DAYS[wday(DAY0)]}.`]);P.rz.hit(P.rz.v>0?-75:75);P.ry.hit(dx*55);play('no');buzz([12,50,12])}
+ else{const wk=m.week0-c;say(wk<0?[`فاتتك جرعة ${day} الماضي.`,'اتركها، ولا تتناول جرعتين.']:[`هذه جرعة ${day}${wk>0?(day==='الجمعة'?' القادمة':' القادم'):''}.`,st.done[k]?(wk===0&&r===tr+1?`موعدها غدًا الساعة ${m.at}.`:'جرعة اليوم أُخذت من قبل.'):'واليوم هو الخميس.']);
+  P.rz.hit(P.rz.v>0?-75:75);P.ry.hit(dx*55);play('no');buzz([12,50,12])}
+ sync()}
+function holding(dt){if(!hold)return false;const P=packs[hold.k];hold.t+=dt;
+ // the plastic gives quickly, the foil resists, then it goes
+ const T=hold.auto?.38:.62,u=clamp(hold.t/T,0,1);P.p=Math.max(P.p,RM?0:u<.35?u*1.25:.4375+(u-.35)*.62+Math.pow((u-.35)/.65,4)*.16);
+ if(u>hold.next){play('tick');hold.next+=.05+Math.random()*.09;if(u>.4)P.rz.hit((Math.random()-.5)*7)}
+ if(u>=1){const k=hold.k;hold=null;pop(k);return false}}
+function release(){if(!hold||hold.auto)return;const k=hold.k,P=packs[k];hold=null;P.ry.to(0);P.rx.to(0);P.sc.to(1);
+ let v=0;add(dt=>{if(hold&&hold.k===k||P.popped)return false;v+=dt*26;P.p=Math.max(0,P.p-v*dt);if(P.p<=0){sync();return false}});}
+function pop(k){const P=packs[k];P.popped=true;P.p=0;P.ry.to(0);P.rx.to(0);P.sc.to(1);P.sc.hit(1.3);const sg=P.tx>133?1:-1;P.rz.hit(-62*sg);P.ry.hit(95*sg);P.rx.hit(38);play('pop');buzz(28);
+ st.done[k]=true;st.msg=null;clearTimeout(offerT);note(k,true);
+ if(RM){landed[k]=true;sync();return later()}
+ // out of the back of the pack, down onto the tray, tumbling along to the slot
+ const a=cellAt(k),b=slotAt();Object.assign(fly,{on:true,k,x:a.x,y:a.y,s:fit.x*.92,rot:3,turn:0});
+ let vy=60,vx=40,hits=0,told=false,vt=1.6,vr=70;const floor=b.y-19,id=fly.id=(fly.id||0)+1;
+ add(dt=>{if(fly.id!==id)return false;
+  if(hits===0){vy+=3400*dt;fly.y+=vy*dt;fly.x+=vx*dt;fly.turn+=vt*dt;fly.rot+=vr*dt*.4;fly.s=lerp(fly.s,1,dt*8);
+   if(fly.y>=floor){fly.y=floor;vy=-Math.min(330,vy*.24);hits=1;vx=clamp((b.x-fly.x)*3.4,110,560);vr=150;play('land');buzz(8);tell()}}
+  else{ // spring towards the slot, with a hop on the way
+   const X=b.x-fly.x;vx+=(X*95-vx*13)*dt;fly.x+=vx*dt;
+   const near=clamp(1-(b.x-fly.x)/120,0,1),ty=lerp(floor,b.y,near*near*near);
+   vy+=2300*dt;fly.y+=vy*dt;if(fly.y>ty){fly.y=ty;if(vy>90){vy*=-.32;hits++;if(hits<4)play('land')}else vy=0}
+   vr+=(-fly.rot*190-vr*13)*dt;fly.rot+=vr*dt;const goal=Math.ceil(.55);vt+=((goal-fly.turn)*70-vt*13)*dt;fly.turn+=vt*dt;fly.s=lerp(fly.s,1,dt*8);
+   if(Math.abs(X)<.4&&Math.abs(vx)<8&&Math.abs(goal-fly.turn)<.02&&Math.abs(fly.y-b.y)<.6){land();return false}}});
+ function tell(){if(!told){told=true;sync();if(st.med===k)centre(k,true)}}
+ function land(){slots[k].classList.add('snap');landed[k]=true;sync();fly.on=false;play('slot');buzz(6);requestAnimationFrame(()=>requestAnimationFrame(()=>slots[k].classList.remove('snap')));later()}}
+function undo(k){if(packs[k].empty)return;clearTimeout(offerT);const P=packs[k];
+ const from=landed[k]?slotAt():{x:fly.x,y:fly.y},wasFly=fly.on&&fly.k===k;fly.id=(fly.id||0)+1;
+ if(landed[k])slots[k].classList.add('snap');landed[k]=false;st.done[k]=false;st.msg=null;st.offer=false;note(k,false);
+ if(RM){P.popped=false;sync();return}
+ P.empty=true;sync();P.ring&&(P.ring.style.opacity=0);const b=cellAt(k),id=fly.id;Object.assign(fly,{on:true,k,x:from.x,y:from.y,rot:wasFly?fly.rot:0,turn:wasFly?fly.turn:0,s:1});
+ let vx=0,vy=-260,vt=-3;play('slide');
+ add(dt=>{if(fly.id!==id){return false}vx+=((b.x-fly.x)*130-vx*19)*dt;vy+=((b.y-fly.y)*130-vy*19)*dt;fly.x+=vx*dt;fly.y+=vy*dt;fly.rot=clamp(vx*.02,-14,14);vt+=((0-fly.turn)*70-vt*15)*dt;fly.turn+=vt*dt;fly.s=lerp(fly.s,fit.x*.9,dt*7);
+  if(Math.hypot(b.x-fly.x,b.y-fly.y)<3){fly.on=false;P.empty=false;P.popped=false;P.p=.45;P.sc.hit(.7);P.ry.hit(40);play('slot');buzz(8);slots[k].classList.remove('snap');
+   add(d=>{P.p=Math.max(0,P.p-d*3.200);if(hold&&hold.k===k||P.popped)return false;if(P.p<=0){sync();return false}});return false}})}
+let offerT;function later(ms=2300){if(STRIP||ME)return;clearTimeout(offerT);offerT=setTimeout(()=>{if(st.med==='iron'&&st.done.iron&&landed.iron&&!st.offer&&!st.order.iron){st.offer=true;st.msg=null;sync()}},ms)}
+
+function setOrder(k,on){st.order[k]=on;st.msg=null;if(k==='iron'){if(on){nx.set(-330);ny.set(70);nr.set(-26);nx.to(-13);ny.to(7);nr.to(-2.6);play('slide');buzz(14)}else{nx.to(-360);ny.to(60);nr.to(-24);st.offer=true}}sync()}
+function go(k){if(k===st.med){if(st.msg){st.msg=null;sync()}return}
+ if(hold)hold.auto?hold=null:release();if(fly.on&&fly.k===st.med){fly.id++;fly.on=false;if(st.done[fly.k])landed[fly.k]=true;else{const P=packs[fly.k];P.empty=P.popped=false;P.p=0}}
+ packs[st.med].ry.to(0);packs[st.med].rx.to(0);packs[st.med].sc.to(1);if(!st.done[st.med])packs[st.med].p=0;
+ const i=KEYS.indexOf(k),old=KEYS.indexOf(st.med);st.med=k;st.msg=null;
+ KEYS.forEach((q,j)=>{const P=packs[q],t=j===i?0:(j<i?480:-480);if(j!==i&&j!==old&&Math.abs(P.x.x)>=400)P.x.set(t);else{if(j===i&&Math.abs(P.x.x)>=400)P.x.set(i>old?-480:480);P.x.to(t)}});
+ play('slide');sync();centre(k,true);if(k==='iron'&&st.done.iron)later(900)}
+
+/* ---------- other tabs ---------- */
+function views(){if(ME)return mine_();const k=st.done,ico=q=>`<img src="img/pill_${MEDS[q].skin}.webp" alt="">`,mine=KEYS.filter(q=>MEDS[q].own);
+ const rows=(now)=>KEYS.filter(q=>now||!MEDS[q].own).map(q=>`<span>${MEDS[q].name}</span>`+DAYS.map((d,i)=>{if(MEDS[q].own&&i<TODAY)return '<i></i>';const yes=now?(i<3||i===3&&k[q]):!(q==='iron'&&i===1),miss=!now&&!yes;return `<s class="${yes?'y':miss?'m':''}" ${yes?`style="background-color:${MEDS[q].color}"`:''} title="${d}"></s>`}).join('')).join('');
+ const wk=(t,now)=>`<div class="card"><div class="wk"><b>${t}</b>${['ن','ث','ر','خ','ج','س','ح'].map(d=>`<u>${d}</u>`).join('')}${rows(now)}</div></div>`;
+ $('v1').innerHTML=`<h2>جرعة فائتة واحدة في أسبوعين.<i>حديد يوم الثلاثاء الماضي.</i></h2>${wk('هذا الأسبوع',1)}${wk('الأسبوع الماضي',0)}<div class="card">${[...mine.filter(q=>k[q]).reverse().map(q=>[q,'اليوم، 8:02 صباحًا']),k.iron&&['iron','اليوم، 8:02 صباحًا'],k.vitd&&['vitd','اليوم، 8:02 صباحًا'],['b12','اليوم، 8:01 صباحًا'],['vitd','أمس، 1:10 ظهرًا'],['iron','أمس، 8:04 صباحًا']].filter(Boolean).slice(0,3).map(([q,t])=>`<div class="ln">${ico(q)}<div>${MEDS[q].name}<small>${t}</small></div></div>`).join('')}</div>`;
+ const rf=(q,n,end,canOrder,unit='كبسولات')=>`<div class="ln">${ico(q)}<div>${MEDS[q].name}<small>${st.order[q]?'يصل يوم السبت':`بقيت ${n} ${unit}${end}`}</small></div>${canOrder?`<button class="buy ${st.order[q]?'un':''}" data-order="${q}">${st.order[q]?'إلغاء':'اطلب'}</button>`:''}</div>`;
+ const o=+st.order.iron+ +st.order.vitd;
+ $('v2').innerHTML=`<h2>${o===2?'تمّ طلب الشريطين.':o?'شريط واحد في الطريق.':'ينتهي شريطان يوم الأحد.'}<i>${o===2?'يصلان يوم السبت.':o?'يصل يوم السبت.':'اطلب قبل الجمعة احتياطًا.'}</i></h2><div class="card">${rf('iron',k.iron?3:4,'',true)}${rf('vitd',k.vitd?3:4,'',true)}${rf('b12',10,'، حتى 27 ديسمبر')}${mine.map(q=>rf(q,k[q]?13:14,'، حتى 30 ديسمبر',false,'كبسولة')).join('')}</div>`;
+ $('v3').innerHTML=`<h2>تذكيرات نورة.<i>8 صباحًا، و1 ظهرًا مع الغداء.</i></h2><div class="card"><div class="ln"><div>الصوت<small>القصدير والفرقعة والدرج</small></div><button class="sw" role="switch" aria-label="الصوت" aria-checked="${st.sound}" data-sw="sound"></button></div><div class="ln"><div>الاهتزاز<small>في الهواتف التي تدعمه</small></div><button class="sw" role="switch" aria-label="الاهتزاز" aria-checked="${st.buzz}" data-sw="buzz"></button></div></div><div class="card"><div class="ln"><div>البدء من جديد<small>تعود الكبسولات إلى أماكنها</small></div><button class="buy un" data-reset="1">إعادة</button></div></div>${mine.length?`<div class="card">${mine.map(q=>`<div class="ln">${ico(q)}<div>${MEDS[q].name}<small>${MEDS[q].at}</small></div><button class="buy un" data-del="${q}">حذف</button></div>`).join('')}</div>`:''}<p style="font-size:14px;color:var(--soft);margin-top:16px;font-weight:400">عرض تجريبي ببيانات وهمية، وليس نصيحة طبية.</p>`}
+/* the visitor's own record and settings */
+function mine_(){const ico=q=>`<img src="img/pill_${MEDS[q].skin}.webp" alt="">`,mon=shift(DAY0,-wday(DAY0));
+ const week=(t,from)=>{const r=KEYS.map(q=>{const o=MEDS[q].own;return `<span>${MEDS[q].name}</span>`+DAYS.map((d,i)=>{const id=shift(from,i);if(id<o.start||id>DAY0)return '<i></i>';const y=o.taken&&o.taken[id],m=!y&&id<DAY0;return `<s class="${y?'y':m?'m':''}" ${y?`style="background-color:${MEDS[q].color}"`:''} title="${d}"></s>`}).join('')}).join('');
+  return `<div class="card"><div class="wk"><b>${t}</b>${['ن','ث','ر','خ','ج','س','ح'].map(d=>`<u>${d}</u>`).join('')}${r}</div></div>`};
+ const log=KEYS.flatMap(q=>Object.entries(MEDS[q].own.taken||{}).map(([d,t])=>[d+t,q,(d===DAY0?'اليوم':d===shift(DAY0,-1)?'أمس':DAYS[wday(d)]+' '+ +d.slice(8)+'/'+ +d.slice(5,7))+'، '+clock(t)])).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8);
+ const left=KEYS.filter(q=>!st.done[q]).length;
+ $('v1').innerHTML=`<h2>${left?(left===1?'بقيت جرعة واحدة اليوم.':left===2?'بقيت جرعتان اليوم.':`بقيت ${left} جرعات اليوم.`):'اكتملت جرعات اليوم.'}<i>${log.length?'هذا ما سجّلته حتى الآن.':'يظهر سجلك هنا بعد أول جرعة.'}</i></h2>${week('هذا الأسبوع',mon)}${KEYS.some(q=>MEDS[q].own.start<mon)?week('الأسبوع الماضي',shift(mon,-7)):''}${log.length?`<div class="card">${log.map(([,q,t])=>`<div class="ln">${ico(q)}<div>${MEDS[q].name}<small>${t}</small></div></div>`).join('')}</div>`:''}`;
+ $('v3').innerHTML=`<h2>أدويتك.<i>محفوظة على هذا الجهاز فقط.</i></h2><div class="card">${KEYS.map(q=>`<div class="ln">${ico(q)}<div>${MEDS[q].name}<small>كل يوم الساعة ${MEDS[q].at}</small></div><button class="buy un" data-del="${q}">حذف</button></div>`).join('')}</div><div class="card"><div class="ln"><div>الصوت<small>القصدير والفرقعة والدرج</small></div><button class="sw" role="switch" aria-label="الصوت" aria-checked="${st.sound}" data-sw="sound"></button></div><div class="ln"><div>الاهتزاز<small>في الهواتف التي تدعمه</small></div><button class="sw" role="switch" aria-label="الاهتزاز" aria-checked="${st.buzz}" data-sw="buzz"></button></div></div><p style="font-size:14px;color:var(--soft);margin-top:16px;font-weight:400">للتذكير والتسجيل فقط، ولا يغني عن استشارة الطبيب أو الصيدلي. حذف بيانات المتصفح يحذف السجل.</p>`}
+function tab(i){st.tab=i;[...$('tabs').children].forEach((b,j)=>j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').classList.toggle('off',i>0);[1,2,3].forEach(j=>$('v'+j).classList.toggle('on',j===i));if(hold&&!hold.auto)release();
+ $('flyer').style.visibility=i?'hidden':'';if(!i&&st.done.iron)later(1200)}
+function reset(){clearTimeout(offerT);fly.id=(fly.id||0)+1;fly.on=false;hold=null;for(const q of KEYS)st.done[q]=landed[q]=q==='b12';st.order={iron:false,vitd:false};st.offer=false;st.msg=null;st.med='iron';
+ for(const k of KEYS){const P=packs[k];P.p=0;P.popped=k==='b12';P.empty=false;P.x.set(k==='iron'?0:-480);for(const s of [P.rz,P.rx,P.ry])s.set(0);P.sc.set(1)}nx.set(-360);sync();tab(0);intro()}
+
+/* ---------- the opening: a capsule spins up, shows its name, and drops into its bubble ---------- */
+let introId=0;
+function intro(){const id=++introId,P=packs.iron,ui=$('screen');if(RM){P.empty=false;ui.classList.remove('intro');return}
+ ui.classList.add('intro');P.empty=true;P.drawn=-9;P.el.style.opacity=0;P.ring.style.opacity=0;
+ let t=0,phase=0,vx=0,vy=0,vs=0,vr=0,vt=0,pv=0,py=Hh,pr=14,prv=0;const s1=Math.min(.955,(W-90)/290);Object.assign(big,{o:1,x:W/2-6,y:Hh*.93,s:.24,rot:14,turn:-1.5});
+ add(dt=>{if(introId!==id)return false;t+=dt;
+  const tgt=phase===0?{x:W/2,y:Hh*.45,s:s1,r:7,n:.5,k:120,c:19}:{...cellAt('iron'),s:fit.t*65/262,r:0,n:1,k:120,c:19};
+  const go=(p,v,g,k,c)=>{v+=((g-p)*k-v*c)*dt;return[p+v*dt,v]};
+  [big.x,vx]=go(big.x,vx,tgt.x,tgt.k,tgt.c);[big.y,vy]=go(big.y,vy,tgt.y,tgt.k,tgt.c);[big.s,vs]=go(big.s,vs,tgt.s,tgt.k,tgt.c);[big.rot,vr]=go(big.rot,vr,tgt.r,90,11);[big.turn,vt]=go(big.turn,vt,tgt.n,tgt.k*.8,tgt.c);
+  if(phase===0&&t>1.150){phase=1;P.el.style.opacity=1;vr-=160}
+  if(phase){[py,pv]=go(py,pv,0,90,15);[pr,prv]=go(pr,prv,0,90,12);P.el.style.transform=`translate3d(0,${py}px,0) scale(${fit.x})`;P.in.style.transform=`rotate(${pr}deg)`;P.iy=py;
+   if(t>1.900&&Math.abs(py)<1&&Math.abs(big.y-tgt.y)<1.2){big.o=0;P.empty=false;play('slot');ui.classList.remove('intro');P.sc.hit(-.5);sync();return false}}});
+ }
+// while the opening runs, draw() must not move the iron pack back
+{const d=draw;draw=function(){d();const P=packs.iron;if(P.empty&&big.o&&P.iy!==undefined){P.el.style.transform=`translate3d(0,${P.iy}px,0) scale(${fit.x})`}}}
+function skip(){if(!big.o)return;introId++;big.o=0;const P=packs.iron;P.empty=false;P.el.style.opacity=1;$('screen').classList.remove('intro');sync();run()}
+
+/* ---------- adding a medicine: a full pack whose first day is today ---------- */
+let serial=0;const own=()=>KEYS.filter(k=>MEDS[k].own).map(k=>MEDS[k].own);
+function keep(){try{localStorage.setItem('dawai_meds',JSON.stringify(own()));return true}catch(e){return false}}
+function note(k,yes){const o=MEDS[k].own;if(!ME||!o)return;o.taken=o.taken||{};if(yes){const d=NOW();o.taken[DAY0]=MEDS[k].took=p2(d.getHours())+':'+p2(d.getMinutes())}else{delete o.taken[DAY0];MEDS[k].took=null}keep()}
+/* where today falls in a 14-day pack that began on o.start; a finished pack is followed by a full one */
+function plan(o){const n=Math.max(0,gap(o.start,DAY0)),pos=n%14,first=shift(o.start,n-pos),t=o.taken||{},full=[],gone=[];
+ for(let i=0;i<14;i++)(i<pos&&t[shift(first,i)]?gone:full).push(cellId(i));
+ return{pos,full,gone,today:cellId(pos),next:pos<13?[+cellId(pos+1)[0],(pos+1)%7]:null,days:DAYS.map((_,i)=>DAYS[(i+wday(first))%7]),took:t[DAY0]||null,first}}
+async function add_(o){if(!o.start)o.start=DAY0;const skin=SKINS[o.skin]?o.skin:'blue',c=SKINS[skin],name=esc(o.name),k='m'+(++serial);
+ await Promise.all(['pack_','press_','roll_','pill_'].map(n=>img[n+skin]&&img[n+skin].width?0:load(n+skin)));
+ const [h,mi]=o.time.split(':').map(Number),pl=plan(o),nw=NOW();
+ MEDS[k]={own:o,t:o.time,skin,name,at:clock(o.time),atShort:clock(o.time,1),print:name+(o.dose?` ${esc(o.dose)} ${esc(o.unit)}`:''),sub:'14 كبسولة، واحدة يوميًا',lot:'تشغيلة '+(3100+serial*137)+'D',exp:'انتهاء 12/2028',week0:1,color:c[1],due:h*60+mi<=nw.getHours()*60+nw.getMinutes(),at2:'8:02',...pl};
+ if(!document.querySelector('.bg.'+skin)){const b=document.createElement('div');b.className='bg '+skin;b.style.background=`radial-gradient(130% 75% at 20% 0,${c[2]},${c[2]}a8 30%,${c[2]}40 60%,${c[2]}12 82%,${c[2]}00),linear-gradient(${c[3]},${c[4]})`;$('screen').prepend(b);b.offsetWidth}
+ KEYS.push(k);st.done[k]=landed[k]=!!pl.took;build(k);packs[k].x.set(-480);slot(k);sprite(slots[k],'roll_'+skin,8,24,204,90,0);$('chipr').insertAdjacentHTML('beforeend',chipHTML(k));return k}
+function drop(k){const i=KEYS.indexOf(k);if(i<0)return;if(ME&&KEYS.length===1){localStorage.removeItem('dawai_meds');location.reload();return}if(st.med===k)go(KEYS.find(q=>q!==k));if(fly.k===k){fly.id=(fly.id||0)+1;fly.on=false}
+ KEYS.splice(i,1);packs[k].el.remove();for(const s of [packs[k].x,packs[k].rz,packs[k].rx,packs[k].ry,packs[k].sc])all.splice(all.indexOf(s),1);slots[k].remove();[...$('chipr').children].find(c=>c.dataset.k===k)?.remove();
+ delete packs[k];delete slots[k];delete MEDS[k];delete st.done[k];delete landed[k];keep();sync();run()}
+async function restore(){for(const o of SAVED)await add_(o);
+ const k=KEYS.find(k=>MEDS[k].due&&!st.done[k])||KEYS.find(k=>!st.done[k])||KEYS[0];st.med=k;for(const q of KEYS)packs[q].x.set(q===k?0:-480)}
+
+const form={skin:'blue',unit:'ملغ',turn:S(0,60,11)};
+$('fcol').innerHTML=Object.entries(SKINS).map(([k,c])=>`<button type="button" class="sk" data-skin="${k}" aria-label="${c[0]}"><img src="img/pill_${k}.webp" alt=""></button>`).join('');
+function formSync(){for(const b of $('fcol').children)b.setAttribute('aria-pressed',b.dataset.skin===form.skin);
+ for(const b of $('funit').children)b.setAttribute('aria-pressed',b.textContent===form.unit);for(const b of $('ftimes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.t===$('ftime').value);
+ const n=$('fname').value.trim(),d=$('fdose').value.trim();$('fp1').textContent=n?n+(d?` ${d} ${form.unit}`:''):'اسم الدواء';$('fp2').textContent=$('ftime').value?'كل يوم الساعة '+clock($('ftime').value):'اختر الموعد';
+ const sk=form.skin;(img['roll_'+sk]?Promise.resolve():load('roll_'+sk)).then(()=>{$('fcap')._k='';run()})}
+let back;function sheet(on){if(on&&KEYS.length>=MAX){say(['وصلت إلى الحد الأقصى.','احذف دواءً من صفحة حسابي أولًا.']);return sync()}
+ if(on){back=document.activeElement;$('fname').value=$('fdose').value='';$('ftime').value='20:00';$('ferr').textContent='';form.skin=Object.keys(SKINS).find(k=>!KEYS.some(q=>MEDS[q].skin===k))||'blue';form.unit='ملغ';formSync();form.turn.set(-1).to(0)}
+ else if(document.activeElement)document.activeElement.blur();
+ $('sheet').classList.toggle('on',on);$('veil').classList.toggle('on',on);$('sheet').inert=!on;$('main').inert=on;$('tabs').inert=on;if(!on&&back&&back.focus)back.focus({preventScroll:true})}
+$('sheet').inert=true;
+$('fcol').onclick=e=>{const b=e.target.closest('.sk');if(!b)return;form.skin=b.dataset.skin;form.turn.hit(9);formSync();play('slot')};
+$('funit').onclick=e=>{if(e.target.tagName==='BUTTON'){form.unit=e.target.textContent;formSync()}};
+$('ftimes').onclick=e=>{if(e.target.dataset.t){$('ftime').value=e.target.dataset.t;formSync()}};
+for(const i of ['fname','fdose','ftime'])$(i).addEventListener('input',()=>{$('ferr').textContent='';formSync()});
+$('fx').onclick=$('veil').onclick=()=>sheet(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))sheet(false)});
+$('sheet').onsubmit=async e=>{e.preventDefault();const name=$('fname').value.trim(),time=$('ftime').value;
+ if(!name||!time){$('ferr').textContent=name?'اختر موعد الجرعة.':'اكتب اسم الدواء أولًا.';$(name?'ftime':'fname').focus();return}
+ if($('fgo').disabled)return;$('fgo').disabled=true;$('fgo').textContent='لحظة…';
+ try{const o={name,dose:$('fdose').value.trim(),unit:form.unit,time,skin:form.skin,start:DAY0,taken:{}};
+  if(!ME){localStorage.setItem('dawai_meds',JSON.stringify([o]));location.reload();return}
+  const k=await add_(o);if(!keep())throw 0;sheet(false);sync();requestAnimationFrame(()=>go(k))}catch(x){$('ferr').textContent='تعذّر الحفظ على هذا الجهاز.'}finally{$('fgo').disabled=false;$('fgo').textContent='أضف الشريط'}};
+// keep the form above the on-screen keyboard
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const h=innerHeight-visualViewport.height;$('sheet').style.bottom=typing()&&h>120&&document.body.classList.contains('bare')?h+'px':'';if(!typing())scrollTo(0,0)});
+
+/* ---------- reminder: a daily calendar event, one per capsule left in the pack ---------- */
+const UA=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1;
+// Safari shows its calendar sheet; browsers inside TikTok, Snapchat and the like do not
+const INAPP=/; ?wv|Instagram|FBAN|FBAV|Snapchat|musical_ly|Bytedance|TikTok|CriOS|FxiOS/i.test(UA)||IOS&&!/Safari/.test(UA);
+const saver=window.claude&&claude.use?claude.use('downloads').catch(()=>null):null;
+function remind(k){const m=MEDS[k],o=m.own,[h,mi]=m.t.split(':').map(Number),now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,mi),p=n=>String(n).padStart(2,'0');
+ if(st.done[k]||d<=now)d.setDate(d.getDate()+1);
+ const left=m.full.filter(id=>m.week0-id[0]>=0&&!(id===m.today&&st.done[k])).length;
+ const T=t=>String(t).replace(/([\\,;])/g,'\\$1').replace(/\s+/g,' '),title=T('حان موعد '+(o?o.name+(o.dose?` ${o.dose} ${o.unit}`:''):m.print));
+ const day=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`,end=new Date(d.getTime()+3e5);
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dawai//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',`UID:dawai-${Date.now()}-${k}@dawai`,'DTSTAMP:'+now.toISOString().replace(/[-:]|\.\d+/g,''),
+  `DTSTART:${day}T${p(h)}${p(mi)}00`,`DTEND:${end.getFullYear()}${p(end.getMonth()+1)}${p(end.getDate())}T${p(end.getHours())}${p(end.getMinutes())}00`,ME?'RRULE:FREQ=DAILY':`RRULE:FREQ=DAILY;COUNT=${left}`,'SUMMARY:'+title,'DESCRIPTION:'+T('افتح «دوائي» وسجّل الجرعة.'),'TRANSP:TRANSPARENT',
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ // calendar lines are at most 75 bytes; longer ones continue after a space
+ const enc=new TextEncoder,fold=l=>{let out='',n=0;for(const c of l){const b=enc.encode(c).length;if(n+b>73){out+='\r\n ';n=1}out+=c;n+=b}return out};
+ return{text:L.map(fold).join('\r\n')+'\r\n',name:'تذكير '+(o?o.name.replace(/[^\p{L}\p{N} ._-]/gu,''):m.name)+'.ics'}}
+let lastUrl;$('bell').addEventListener('click',e=>{const k=st.med,b=$('bell'),r=remind(k),each=`ثم يذكّرك كل يوم الساعة ${MEDS[k].at}.`;
+ b.classList.remove('go2');b.offsetWidth;b.classList.add('go2');buzz(10);
+ const file=()=>{say(['حُفظ ملف التذكير.','افتحه لإضافته إلى تقويمك.']);sync()};
+ if(saver){e.preventDefault();saver.then(d=>{if(!d){say(['التذكير غير متاح هنا.','افتح التطبيق من رابطه الخاص.']);return sync()}
+   return d.save({filename:r.name,data:new Blob([r.text],{type:'text/calendar;charset=utf-8'})}).then(file)}).catch(()=>{say(['لم يُحفظ التذكير.','اضغط «ذكّرني» للمحاولة مرة أخرى.']);sync()});return}
+ if(INAPP){e.preventDefault();say([IOS?'افتح الصفحة في Safari.':'افتح الصفحة في متصفحك.','التقويم لا يفتح من هذا التطبيق.']);return sync()}
+ if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(new Blob([r.text],{type:'text/calendar;charset=utf-8'}));
+ b.href=lastUrl;b.download=r.name;setTimeout(()=>b.removeAttribute('href'),500); // the tap itself follows the link
+ if(IOS){say(['اضغط «إضافة» في التقويم.',each]);sync()}else file()});
+$('bell').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bell').click()}});
+
+/* ---------- hands ---------- */
+mid.addEventListener('pointerdown',e=>{const c=e.target.closest('.cell');if(!c||e.button)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(x){}press(KEYS.find(k=>packs[k].el===c.closest('.pk')),+c.dataset.c,+c.dataset.r)});
+for(const ev of ['pointerup','pointercancel','blur'])addEventListener(ev,release);
+mid.addEventListener('keydown',e=>{const c=e.target.closest('.cell');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();if(!e.repeat)press(st.med,+c.dataset.c,+c.dataset.r)});
+mid.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')release()});
+mid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c&&e.detail===0&&!e.pointerType)press(st.med,+c.dataset.c,+c.dataset.r,true)}); // screen readers
+for(const ev of ['pointerdown','touchend','click'])addEventListener(ev,()=>{wake();skip()},{capture:true,passive:true});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)go(c.dataset.k);else if(e.target.closest('#plus'))sheet(true)});
+$('act').onclick=()=>{const k=st.med;if(st.done[k])undo(k);else press(k,...MEDS[k].today.split(',').map(Number),true)};
+$('buy').onclick=()=>setOrder('iron',!st.order.iron);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)tab([...$('tabs').children].indexOf(b))});
+$('screen').addEventListener('click',e=>{const d=e.target.dataset;if(d.order)setOrder(d.order,!st.order[d.order]);if(d.sw){st[d.sw]=!st[d.sw];e.target.setAttribute('aria-checked',st[d.sw]);if(d.sw==='buzz')buzz(20)}if(d.reset)reset();if(d.del){if(e.target.textContent!=='تأكيد الحذف')e.target.textContent='تأكيد الحذف';else drop(d.del)}});
+addEventListener('resize',()=>{if(typing())return;layout();run()});
+function typing(){return document.activeElement&&document.activeElement.tagName==='INPUT'}
+for(const el of [$('screen'),$('main'),document.scrollingElement])el.addEventListener('scroll',()=>{if(!typing())el.scrollLeft=el.scrollTop=0});
+
+/* ---------- start ---------- */
+nx.set(-360);
+if(ME){build('iron');packs.iron.x.set(-480);packs.iron.el.style.visibility='hidden';packs.iron.el.querySelectorAll('.cell').forEach(c=>c.remove());$('date').textContent=NOW().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'}).replace('،','');
+ const boot=()=>{sync();layout();run()};layout();restore().then(boot);
+ // a new day, or a dose that has come due, while the app stayed open
+ const fresh=()=>{if(document.hidden)return;if(iso(NOW())!==DAY0){if(!$('sheet').classList.contains('on'))location.reload();return}const n=NOW(),m=n.getHours()*60+n.getMinutes();let ch=false;for(const k of KEYS){const [h,q]=MEDS[k].t.split(':').map(Number),d=h*60+q<=m;if(d!==MEDS[k].due){MEDS[k].due=d;ch=true}}if(ch)sync()};
+ document.addEventListener('visibilitychange',fresh);addEventListener('pageshow',fresh);setInterval(fresh,20000)}
+else{
+KEYS.forEach(k=>packs[k].x.set(k==='iron'?0:-480));
+$('screen').classList.add('intro');layout();sync();
+Promise.all(['press_iron','press_vitd','roll_iron','roll_vitd','roll_b12','roll_big','pack_iron'].map(load)).then(()=>{
+ for(const k of KEYS){sprite(slots[k],'roll_'+k,k==='b12'?1:8,k==='b12'?1:24,204,90,0)}
+ layout();intro();run();setTimeout(()=>['pack_vitd','pack_b12','pack_next'].forEach(load),600)})}
+/* in the gallery the pack takes its own dose now and then, silently, until somebody touches it */
+if(STRIP&&!RM){let idle=0,hands=0;const [c,r]=MEDS.iron.today.split(',').map(Number);
+ addEventListener('pointerdown',()=>{hands=12;st.sound=true},true);
+ setInterval(()=>{if(!window.__run||big.o||hold||fly.on||$('screen').classList.contains('intro'))return;if(hands>0){hands-=.2;idle=0;return}
+  idle+=.2;if(idle<(st.done.iron?3.4:2.6))return;idle=0;st.sound=false;if(st.done.iron)undo('iron');else press('iron',c,r,true)},200)}
+// keep a copy on the device so the installed app opens without a connection
+if(!STRIP&&top===window&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').then(()=>{
+ if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)setTimeout(()=>Object.keys(SKINS).forEach(k=>['pack_','press_','roll_','pill_'].forEach(n=>fetch('img/'+n+k+'.webp').catch(()=>{}))),5000)}).catch(()=>{});
+window.__app={st,packs,go,fly,big};
+}
+</script>
+</body>
+</html>

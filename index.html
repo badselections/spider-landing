@@ -141,6 +141,14 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .tool p{color:#c9c9cf;margin-top:10px;max-width:42ch}
 .go{margin-top:22px;min-height:56px;padding:10px 26px;border-radius:28px;background:var(--lime);color:var(--ink);font-size:17px;font-weight:600;display:flex;width:fit-content;align-items:center;justify-content:center;text-decoration:none}
 .go:focus-visible{outline-color:#fff}
+/* Dawai: the pack itself sits in the section and can be pressed there */
+.dawai{border-radius:30px;overflow:hidden;color:#3a0f18;scroll-margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:0 20px;background:radial-gradient(120% 90% at 82% 0,#fbf0ed,#fbf0ed70 45%,#fbf0ed00 80%),linear-gradient(#f0dbd8,#dcb9b7);box-shadow:0 3px 7px rgba(24,48,92,.3),0 18px 34px rgba(24,48,92,.34)}
+.dawai .tx{padding:44px 44px 44px 0}.dawai h2{font-size:52px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.dawai p{font-size:19px;line-height:1.6;margin-top:10px;max-width:34ch;color:#5e2c35}
+.dawai ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:9px;font-size:16px;font-weight:500}.dawai li{display:flex;align-items:center;gap:11px}.dawai li::before{content:"";width:22px;height:10px;border-radius:5px;flex:none;background:linear-gradient(90deg,#c9202c 50%,#e8505a 50%);box-shadow:inset 0 2px 1px #ffffff70,0 1px 2px #5a101850}
+.dawai .go{background:#360a14;color:#fff;margin-top:26px}.dawai .go:focus-visible{outline-color:#3a0f18}
+.dawai small{display:block;margin-top:14px;font-size:13.5px;color:#7d5257}
+.dawai iframe{display:block;border:0;width:100%;max-width:430px;height:560px;margin:0 auto;opacity:0;transition:opacity .5s}.dawai iframe.on{opacity:1}
 .film{direction:ltr;margin-left:-60px;background:#1b1b1f;padding:26px 0;position:relative;transform:rotate(-3deg)}
 .film::before,.film::after{content:"";position:absolute;left:0;right:0;height:11px;background:repeating-linear-gradient(90deg,transparent 0 9px,#0d0d0f 9px 23px)}
 .film::before{top:8px}.film::after{bottom:8px}.film svg{display:block;width:100%;height:auto}
@@ -148,7 +156,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 .ask h2{color:#0f1c36;font-size:clamp(25px,3.4vw,38px);line-height:1.2;letter-spacing:-.02em}
 .ask div{display:flex;gap:10px;flex-wrap:wrap}.ask .main{padding:0 26px}.ask .round{min-height:56px;border-radius:28px;padding:0 24px;font-size:16px}
 @media(min-width:820px) and (min-height:480px){.body{padding:24px 26px 26px;gap:16px}.body .main{margin-top:auto}.head h3{font-size:30px}.body p{font-size:17px}}
-@media(max-width:760px){.tool{grid-template-columns:1fr;padding:26px 22px 24px}.tool h2{font-size:27px}.film{order:-1;margin:4px -34px 0}.go{width:100%}.ask div{width:100%}.ask .main,.ask .round{flex:1;justify-content:center}}
+@media(max-width:760px){.dawai{grid-template-columns:1fr}.dawai iframe{order:-1;height:476px}.dawai .tx{padding:6px 24px 26px}.dawai h2{font-size:38px}.dawai p{font-size:17px}.tool{grid-template-columns:1fr;padding:26px 22px 24px}.tool h2{font-size:27px}.film{order:-1;margin:4px -34px 0}.go{width:100%}.ask div{width:100%}.ask .main,.ask .round{flex:1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
@@ -165,6 +173,16 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
     <div class="scene" id="scene"><img src="holidays.webp" width="1012" height="180" alt="Happy Holidays"><svg id="fight" viewBox="0 0 400 236" role="img" aria-label="عنكبوت بقبعة صوف وبطاقة معلّقة بوشاح يتراشقان بكرات الثلج عند شجرة العيد"></svg></div>
     <p class="sub">اضغط على أي تصميم لتكبيره، ثم حرّكه بيدك.</p>
     <div class="grid" id="grid"></div>
+    <div class="capped" style="margin-top:clamp(54px,6vw,84px)"><section class="dawai" id="dawai" aria-labelledby="hbT">
+      <div class="tx">
+        <h2 id="hbT">دوائي</h2>
+        <p>تطبيق عربي مجاني لتتبّع الدواء على هيئة شريط واقعي. اضغط مطوّلًا على كبسولة اليوم حتى ينشقّ القصدير وتسقط في الدرج.</p>
+        <ul><li>أضف أدويتك بالاسم والجرعة والموعد</li><li>تذكير يومي في تقويم هاتفك</li><li>تُحفظ بياناتك على جهازك فقط</li></ul>
+        <a class="go" href="dawai/index.html">افتح التطبيق</a>
+        <small>عرض تجريبي، ولا يغني عن استشارة الطبيب أو الصيدلي.</small>
+      </div>
+      <iframe id="hbF" data-src="dawai/index.html#strip" title="شريط دواء تفاعلي"></iframe>
+    </section></div>
     <div class="capped" style="margin-top:clamp(54px,6vw,84px)"><section class="tool" id="higgsfield">
       <div>
         <h2>كيف نصنع الصور والحركة؟ باستخدام <bdi>Higgsfield</bdi></h2>
@@ -259,10 +277,14 @@ ITEMS.forEach((d,i)=>{d.slot=slots[i];d.stage=d.slot.firstElementChild;d.f=d.sta
 let cur=-1,site=null,wallOn=false;const still=matchMedia('(prefers-reduced-motion:reduce)');
 const post=(d,m)=>{try{d.f.contentWindow.postMessage(m,'*')}catch(_){}};
 const load=d=>{if(!d.f.getAttribute('src'))d.f.src=d.f.dataset.src};
-function tell(){ITEMS.forEach((d,i)=>post(d,{run:!document.hidden&&!site&&!wallOn&&(cur<0?d.vis>.35:i===cur),open:i===cur}))}
+/* Dawai's pack: same rules, but it takes touches where it sits */
+const HB={f:$('hbF'),vis:0};HB.f.addEventListener('load',()=>{if(HB.f.src){HB.f.classList.add('on');tell()}});
+function tell(){ITEMS.forEach((d,i)=>post(d,{run:!document.hidden&&!site&&!wallOn&&(cur<0?d.vis>.35:i===cur),open:i===cur}));post(HB,{run:!document.hidden&&!site&&!wallOn&&cur<0&&HB.vis>.25})}
 const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)load(ITEMS[slots.indexOf(e.target)])}),{rootMargin:'300px'});
 const seen=new IntersectionObserver(es=>{es.forEach(e=>ITEMS[slots.indexOf(e.target)].vis=e.intersectionRatio);tell()},{threshold:[0,.2,.4,.6,.8,1]});
 slots.forEach(s=>{near.observe(s);seen.observe(s)});
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){load(HB);o.disconnect()}},{rootMargin:'500px'}).observe(HB.f);
+new IntersectionObserver(es=>{HB.vis=es[0].intersectionRatio;tell()},{threshold:[0,.25,.3,.6]}).observe(HB.f);
 document.addEventListener('visibilitychange',tell);
 addEventListener('message',e=>{if(e.data&&e.data.touched&&cur>=0&&e.source===ITEMS[cur].f.contentWindow)ITEMS[cur].stage.classList.add('used')});
 
@@ -493,10 +515,10 @@ function snowfall(dt){fk.clearRect(0,0,fw,fh);fk.fillStyle='#fff';for(const f of
 let fl_=0,near_=true;new IntersectionObserver(e=>near_=e[0].isIntersecting).observe(fight);
 function winter(t){requestAnimationFrame(winter);const dt=Math.min(.04,(t-fl_)/1000);if(cur>=0||site||wallOn||document.hidden){fl_=t;return}if(t-fl_<15)return;fl_=t;if(near_)animate(dt);else ft+=dt;snowfall(dt)}
 /* snow settles along the top of each card */
-const capFor=(w,seed)=>{let r=seed;const R_=()=>(r=(r*16807)%2147483647)/2147483647;let x=20,pts=[];while(x<w-22){const n=w-22-x<40?w-20:x+30+R_()*42;pts.push([x,Math.min(n,w-20)]);x=n}
+const capFor=(w,seed)=>{let r=seed;const R_=()=>(r=(r*16807)%2147483647)/2147483647;let x=20,pts=[];while(x<w-22){let n=x+30+R_()*42;if(w-20-n<24)n=w-20;pts.push([x,n]);x=n}
   const top=pts.map(([a,b])=>`Q${(a+b)/2} ${1+R_()*4} ${b} ${6+R_()*3}`).join('');let dn='';for(const [a,b] of pts.slice().reverse())dn+=`Q${(a+b)/2} ${19+R_()*15} ${a} ${17+R_()*4}`;
   return `<path d="M0 27Q3 9 20 7${top}Q${w-3} 9 ${w} 27Q${w-7} 31 ${w-20} 20${dn}Q8 31 0 27z" fill="#fff"/><path d="M${w} 27Q${w-7} 31 ${w-20} 20${dn}Q8 31 0 27" fill="none" stroke="#b5cdea" stroke-width="2.200" stroke-linecap="round" opacity=".85"/>`};
-function caps(){[...slots,document.querySelector('.capped')].forEach((n,i)=>{let c=n.querySelector(':scope>.snowcap');if(!c){c=document.createElementNS(NSg,'svg');c.setAttribute('class','snowcap');c.setAttribute('aria-hidden','true');n.append(c)}const w=n.offsetWidth-10;c.setAttribute('viewBox',`0 0 ${w} 36`);c.innerHTML=capFor(w,77+i*31)})}
+function caps(){[...slots,...document.querySelectorAll('.capped')].forEach((n,i)=>{let c=n.querySelector(':scope>.snowcap');if(!c){c=document.createElementNS(NSg,'svg');c.setAttribute('class','snowcap');c.setAttribute('aria-hidden','true');n.append(c)}const w=n.offsetWidth-10;c.setAttribute('viewBox',`0 0 ${w} 36`);c.innerHTML=capFor(w,77+i*31)})}
 function horizon(){const r=fight.getBoundingClientRect();$('sky').style.height=r.top+scrollY+r.height*1.06+'px';flakes();caps()}
 addEventListener('resize',horizon);horizon();document.querySelector('.scene img').addEventListener('load',()=>{horizon();seat()});
 if(still.matches){who.s.act=.7;animate(.0001);who.s.act=-1;snowfall(.01)}else{animate(.016);requestAnimationFrame(winter)}
