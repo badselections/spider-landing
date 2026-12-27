@@ -140,7 +140,7 @@ img,canvas{display:block;-webkit-user-drag:none}
 </style>
  <div class="traybox ui" id="traybox"><div class="tray" id="tray">
   <div class="row"><div class="slot" id="slot"></div><div class="lbl" id="lbl" aria-live="polite"></div><button class="act" id="act"></button></div>
-  <div class="row two" id="two"><div class="t"><span id="o1"></span><small id="o2"></small></div><button class="buy" id="buy"></button></div>
+  <div class="row two" id="two"><div class="t"><span id="o1"></span><small id="o2"></small></div><a class="buyb" id="buyb" role="button" tabindex="0" draggable="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg></a><button class="buy" id="buy"></button></div>
  </div></div>
 </main>
 <canvas class="flyer" id="flyer" width="204" height="90"></canvas>
@@ -208,6 +208,15 @@ img,canvas{display:block;-webkit-user-drag:none}
 .go{width:100%;height:52px;border-radius:26px;background:#360a14;color:#fff;font-weight:600;font-size:17px;margin-top:2px}.go:disabled{opacity:.6}
 .err{color:#b01525;font-size:14px;min-height:20px;line-height:20px;text-align:center;font-weight:600}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.buyb{display:none;width:44px;height:44px;border-radius:22px;flex:none;place-items:center;color:var(--ink);margin-inline-end:-6px;position:relative}.me .buyb{display:grid}.buyb svg{width:21px;height:21px}
+.buyb.set{color:#1d7a4b}.me .buy{height:44px;border-radius:22px}.me .row.two{top:53px}
+.chip.low small{color:#b01525;font-weight:600}.low small.c{color:#b01525;font-weight:600}
+.cnt{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 12px}.cnt button{width:52px;height:52px;border-radius:26px;background:#f4e8e5;font-size:26px;line-height:1;display:grid;place-items:center}.cnt button:active{background:#ead6d2}
+.sheet .cnt input{width:128px;height:68px;border-radius:20px;font-size:36px;font-weight:600;text-align:center;padding:0}
+.qk{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.qi{text-align:center;font-size:15.500px;line-height:23px;min-height:46px;margin-bottom:12px}.qi b{font-weight:600;display:block}.qi span{color:var(--soft)}
+a.go{display:grid;place-items:center;text-decoration:none}a.go[aria-disabled=true]{opacity:.35;pointer-events:none}.sheet .alt{width:100%;height:48px;font-weight:600;font-size:16px;margin-top:4px}
+.me #v3 .ln{padding:7px 0}.ln .cn{height:44px;padding:0 14px;border-radius:22px;background:#efdfdc;font-weight:600;font-size:14.500px;flex:none}.ln .rm{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;flex:none;margin-inline-start:-6px;color:var(--soft)}.ln .rm svg{width:19px;height:19px;pointer-events:none}.ln .rm.sure{width:auto;padding:0 14px;background:#b01525;color:#fff;font-weight:600;font-size:14.500px}
 </style>
 <div class="veil" id="veil"></div>
 <form class="sheet" id="sheet" role="dialog" aria-label="إضافة دواء" autocomplete="off" novalidate>
@@ -220,6 +229,15 @@ img,canvas{display:block;-webkit-user-drag:none}
  <p class="err" id="ferr" role="alert"></p>
  <button class="go" id="fgo">أضف الشريط</button>
 </form>
+<form class="sheet" id="qty" role="dialog" aria-labelledby="qh" autocomplete="off" novalidate>
+ <header><h2 id="qh"></h2><button type="button" class="fx" id="qx" aria-label="إغلاق"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.500 1.500l11 11M12.500 1.500l-11 11"/></svg></button></header>
+ <p style="color:var(--soft);font-size:15.500px" id="qs"></p>
+ <div class="cnt" dir="ltr"><button type="button" data-n="-1" aria-label="أنقص واحدة">−</button><input id="qn" inputmode="numeric" pattern="[0-9]*" maxlength="3" aria-labelledby="qh" placeholder="0"><button type="button" data-n="1" aria-label="زد واحدة">+</button></div>
+ <div class="qk" id="qk"><button type="button" class="pk2">14</button><button type="button" class="pk2">28</button><button type="button" class="pk2">30</button><button type="button" class="pk2">60</button></div>
+ <p class="qi" id="qi" aria-live="polite"></p>
+ <a class="go" id="qcal" role="button" tabindex="0" draggable="false">احفظ وذكّرني بالشراء</a>
+ <button class="alt" id="qok"></button>
+</form>
 <nav class="tabs ui" id="tabs">
  <button class="tab" aria-current="page"><svg viewBox="0 0 24 24"><path d="M11 7.500H7.500a4.500 4.500 0 0 0 0 9H11zM13 7.500h3.500a4.500 4.500 0 0 1 0 9H13z" fill="currentColor" stroke="none"/></svg>اليوم</button>
  <button class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3.500"/><path d="M3 10h18M8 2.500V6M16 2.500V6"/></svg>السجل</button>
@@ -229,6 +247,7 @@ img,canvas{display:block;-webkit-user-drag:none}
 <div class="home" aria-hidden="true"></div>
 </div></div></div>
 
+<script src="cal.js"></script>
 <script>
 {
 const STRIP=document.documentElement.classList.contains('strip');
@@ -335,7 +354,7 @@ function refit(now){const top=packs.iron.el.offsetTop,a=(midH-top-12-(open()?56:
 const at=el=>{const r=el.getBoundingClientRect(),s=$('screen').getBoundingClientRect();return{x:(r.left+r.width/2-s.left)/scaleUI,y:(r.top+r.height/2-s.top)/scaleUI}};
 const cellAt=k=>{const m=at(mid),P=packs[k],f=fit.t;return{x:m.x+(P.tx-133.5)*f,y:m.y-midH/2+P.el.offsetTop+P.ty*f}};
 const slotAt=()=>{const b=at($('traybox'));return{x:W-24-9-38,y:b.y-(open()?56:0)}};
-const open=()=>st.med==='iron'&&st.done.iron&&(st.offer||st.order.iron);
+const open=()=>ME?isLow(st.med):st.med==='iron'&&st.done.iron&&(st.offer||st.order.iron);
 
 /* ---------- capsule sprites ---------- */
 function sprite(cv,name,cols,n,w,h,turn){const s=img[name];if(!s||!s.width)return;const i=((Math.round(turn*n)%n)+n)%n;if(cv._k===name+i)return;cv._k=name+i;
@@ -368,7 +387,7 @@ function words(){const k=st.med;if(st.msg)return st.msg;
  if(k==='iron')return st.done.iron?['تمّت جرعة الخميس.',next]:['حان موعد حديد الخميس.','مع العصير، لا مع القهوة.'];
  if(k==='vitd')return st.done.vitd?['تمّت جرعة فيتامين د.',next]:['موعد فيتامين د الساعة 1 ظهرًا.','يُفضَّل تناوله مع الغداء.'];
  if(k==='b12')return['تمّت جرعة ب12 لهذا اليوم.',next];
- const m=MEDS[k];if(ME&&!st.done[k])return m.due?[`حان موعد ${m.name}.`,`الجرعة ${m.pos+1} من 14 في هذا الشريط.`]:[`جرعة ${m.name} اليوم.`,`الموعد الساعة ${m.at}.`];
+ const m=MEDS[k];if(ME&&!st.done[k])return m.due?[`حان موعد ${m.name}.`,has(m.own)?(m.own.left?`بقيت ${pills(m.own.left)}.`:'نفدت الحبّات التي سجّلتها.'):`الجرعة ${m.pos+1} من 14 في هذا الشريط.`]:[`جرعة ${m.name} اليوم.`,`الموعد الساعة ${m.at}.`];
  return st.done[k]?[`تمّت جرعة ${m.name}.`,next]:m.due?[`حان موعد ${m.name}.`,'هذه أول جرعة من شريط جديد.']:[`جرعة ${m.name} اليوم.`,`الموعد الساعة ${m.at}.`]}
 // a passing remark: afterwards the heading goes back to the next dose
 let msgT;function say(m){st.msg=m;clearTimeout(msgT);msgT=setTimeout(()=>{if(st.msg===m){st.msg=null;sync()}},4200)}
@@ -388,11 +407,13 @@ function sync(){const k=st.med,w=words();
  swap($('lbl'),st.done[k]?`<span style="font-weight:600">أُخذت الساعة ${ME?clock(MEDS[k].took||MEDS[k].t):MEDS[k].at2+' صباحًا'}</span>`:!MEDS[k].due?`الموعد ${MEDS[k].at}${k==='vitd'&&W>=400?'، مع الغداء':''}`:'اضغط مطوّلًا لإخراجها','span');
  const a=$('act');a.textContent=st.done[k]?'تراجع':!MEDS[k].due?'خذها الآن':'تمّ أخذها';a.style.visibility=k==='b12'?'hidden':'';
  document.querySelectorAll('.bg').forEach(b=>b.classList.toggle('on',b.classList.contains(MEDS[k].skin)));
- document.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('on',c.dataset.k===k);c.classList.toggle('done',st.done[c.dataset.k]);c.setAttribute('aria-pressed',c.dataset.k===k)});
+ document.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('on',c.dataset.k===k);c.classList.toggle('done',st.done[c.dataset.k]);if(ME){const q=c.dataset.k,l=isLow(q);c.classList.toggle('low',l);c.querySelector('small').textContent=l?(MEDS[q].own.left?'بقيت '+MEDS[q].own.left:'نفدت'):MEDS[q].at}c.setAttribute('aria-pressed',c.dataset.k===k)});
  if(ME)streak();else document.querySelectorAll('.streak b span').forEach(s=>s.style.transform=`translateY(${st.done.iron?-18:0}px)`);
  if(!ME)document.querySelector('.streak').setAttribute('aria-label',(st.done.iron?9:8)+' أيام متتالية');
  for(const q of KEYS){slots[q].classList.toggle('on',q===k&&landed[q]);packs[q].el.classList.toggle('nexton',landed[q]);if(packs[q].ring)packs[q].ring.style.opacity=st.done[q]||packs[q].p>.02||!MEDS[q].due?0:'';}
  const o=st.order.iron;$('o1').textContent=o?'تمّ الطلب، يصل السبت':'ينتهي هذا الشريط الأحد';$('o2').textContent=o?'قبل انتهاء هذا الشريط بيوم':'اطلب التالي ليصل السبت';$('buy').textContent=o?'إلغاء':'اطلب';$('buy').classList.toggle('un',o);
+ if(ME){const w=MEDS[k].own,set=!!w.buy&&w.buy>=DAY0;if(isLow(k)){$('o1').textContent=w.left?`بقيت ${pills(w.left)}`:'نفدت الحبّات';$('o2').textContent=set?`نذكّرك بالشراء ${w.buy===DAY0?'اليوم':w.buy===shift(DAY0,1)?'غدًا':DAYS[wday(w.buy)]}`:w.left?`آخرها ${DAYS[wday(lastDay(w.left,st.done[k]))]} ${dm(lastDay(w.left,st.done[k]))}`:'اشترِ عبوة جديدة'}
+  $('buy').textContent='اشتريته';$('buy').classList.remove('un');$('buyb').classList.toggle('set',set);$('buyb').setAttribute('aria-label','ذكّرني بشراء '+w.name)}
  $('bell').setAttribute('aria-label',`ذكّرني بـ${MEDS[k].own?MEDS[k].own.name:MEDS[k].name} كل يوم الساعة ${MEDS[k].at}`);
  $('two').style.opacity=open()?1:0;$('two').inert=!open();exp.to(open()?1:0);refit();
  $('dot').classList.toggle('on',st.order.iron||st.order.vitd);
@@ -470,7 +491,7 @@ function mine_(){const ico=q=>`<img src="img/pill_${MEDS[q].skin}.webp" alt="">`
  const log=KEYS.flatMap(q=>Object.entries(MEDS[q].own.taken||{}).map(([d,t])=>[d+t,q,(d===DAY0?'اليوم':d===shift(DAY0,-1)?'أمس':DAYS[wday(d)]+' '+ +d.slice(8)+'/'+ +d.slice(5,7))+'، '+clock(t)])).sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8);
  const left=KEYS.filter(q=>!st.done[q]).length;
  $('v1').innerHTML=`<h2>${left?(left===1?'بقيت جرعة واحدة اليوم.':left===2?'بقيت جرعتان اليوم.':`بقيت ${left} جرعات اليوم.`):'اكتملت جرعات اليوم.'}<i>${log.length?'هذا ما سجّلته حتى الآن.':'يظهر سجلك هنا بعد أول جرعة.'}</i></h2>${week('هذا الأسبوع',mon)}${KEYS.some(q=>MEDS[q].own.start<mon)?week('الأسبوع الماضي',shift(mon,-7)):''}${log.length?`<div class="card">${log.map(([,q,t])=>`<div class="ln">${ico(q)}<div>${MEDS[q].name}<small>${t}</small></div></div>`).join('')}</div>`:''}`;
- $('v3').innerHTML=`<h2>أدويتك.<i>محفوظة على هذا الجهاز فقط.</i></h2><div class="card">${KEYS.map(q=>`<div class="ln">${ico(q)}<div>${MEDS[q].name}<small>كل يوم الساعة ${MEDS[q].at}</small></div><button class="buy un" data-del="${q}">حذف</button></div>`).join('')}</div><div class="card"><div class="ln"><div>الصوت<small>القصدير والفرقعة والدرج</small></div><button class="sw" role="switch" aria-label="الصوت" aria-checked="${st.sound}" data-sw="sound"></button></div><div class="ln"><div>الاهتزاز<small>في الهواتف التي تدعمه</small></div><button class="sw" role="switch" aria-label="الاهتزاز" aria-checked="${st.buzz}" data-sw="buzz"></button></div></div><p style="font-size:14px;color:var(--soft);margin-top:16px;font-weight:400">للتذكير والتسجيل فقط، ولا يغني عن استشارة الطبيب أو الصيدلي. حذف بيانات المتصفح يحذف السجل.</p>`}
+ $('v3').innerHTML=`<h2>أدويتك.<i>محفوظة على هذا الجهاز فقط.</i></h2><div class="card">${KEYS.map(q=>`<div class="ln ${isLow(q)?'low':''}">${ico(q)}<div>${MEDS[q].name}<small>يوميًا ${MEDS[q].at}</small>${has(MEDS[q].own)?`<small class="c">بقيت ${pills(MEDS[q].own.left)}</small>`.replace('بقيت 0 حبّة','نفدت الحبّات'):''}</div><button class="cn" data-qty="${q}">${has(MEDS[q].own)?'العدد':'أضف العدد'}</button><button class="rm" data-del="${q}" aria-label="حذف ${MEDS[q].name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></svg></button></div>`).join('')}</div><div class="card"><div class="ln"><div>الصوت<small>القصدير والفرقعة والدرج</small></div><button class="sw" role="switch" aria-label="الصوت" aria-checked="${st.sound}" data-sw="sound"></button></div><div class="ln"><div>الاهتزاز<small>في الهواتف التي تدعمه</small></div><button class="sw" role="switch" aria-label="الاهتزاز" aria-checked="${st.buzz}" data-sw="buzz"></button></div></div><p style="font-size:14px;color:var(--soft);margin-top:16px;font-weight:400">للتذكير والتسجيل فقط، ولا يغني عن استشارة الطبيب أو الصيدلي. حذف بيانات المتصفح يحذف السجل.</p>`}
 function tab(i){st.tab=i;[...$('tabs').children].forEach((b,j)=>j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').classList.toggle('off',i>0);[1,2,3].forEach(j=>$('v'+j).classList.toggle('on',j===i));if(hold&&!hold.auto)release();
  $('flyer').style.visibility=i?'hidden':'';if(!i&&st.done.iron)later(1200)}
 function reset(){clearTimeout(offerT);fly.id=(fly.id||0)+1;fly.on=false;hold=null;for(const q of KEYS)st.done[q]=landed[q]=q==='b12';st.order={iron:false,vitd:false};st.offer=false;st.msg=null;st.med='iron';
@@ -496,7 +517,15 @@ function skip(){if(!big.o)return;introId++;big.o=0;const P=packs.iron;P.empty=fa
 /* ---------- adding a medicine: a full pack whose first day is today ---------- */
 let serial=0;const own=()=>KEYS.filter(k=>MEDS[k].own).map(k=>MEDS[k].own);
 function keep(){try{localStorage.setItem('dawai_meds',JSON.stringify(own()));return true}catch(e){return false}}
-function note(k,yes){const o=MEDS[k].own;if(!ME||!o)return;o.taken=o.taken||{};if(yes){const d=NOW();o.taken[DAY0]=MEDS[k].took=p2(d.getHours())+':'+p2(d.getMinutes())}else{delete o.taken[DAY0];MEDS[k].took=null}keep()}
+const has=o=>o&&Number.isInteger(o.left)&&o.left>=0, pills=n=>n===1?'حبّة واحدة':n===2?'حبّتان':n>2&&n<11?n+' حبّات':n+' حبّة', LOW=5;
+const isLow=k=>ME&&MEDS[k]&&has(MEDS[k].own)&&MEDS[k].own.left<=LOW, dm=id=>+id.slice(8)+'/'+ +id.slice(5,7);
+const longDay=id=>{const [y,m,d]=id.split('-').map(Number);return new Date(y,m-1,d,12).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'}).replace('،','')};
+/* the last day the pills reach, and the evening to go shopping: five doses before the end, or the next evening if that has passed */
+const lastDay=(n,done)=>shift(DAY0,n-1+(done?1:0));
+function buyDay(n,done){const d=shift(lastDay(n,done),1-LOW),h=NOW();return d>DAY0?d:h.getHours()*60+h.getMinutes()<16*60+45?DAY0:shift(DAY0,1)}
+function note(k,yes){const o=MEDS[k].own;if(!ME||!o)return;o.taken=o.taken||{};
+ if(yes&&has(o)&&o.left>0&&o.dec!==DAY0){o.left--;o.dec=DAY0}else if(!yes&&o.dec===DAY0){if(has(o))o.left++;delete o.dec}
+ if(yes){const d=NOW();o.taken[DAY0]=MEDS[k].took=p2(d.getHours())+':'+p2(d.getMinutes())}else{delete o.taken[DAY0];MEDS[k].took=null}keep()}
 /* where today falls in a 14-day pack that began on o.start; a finished pack is followed by a full one */
 function plan(o){const n=Math.max(0,gap(o.start,DAY0)),pos=n%14,first=shift(o.start,n-pos),t=o.taken||{},full=[],gone=[];
  for(let i=0;i<14;i++)(i<pos&&t[shift(first,i)]?gone:full).push(cellId(i));
@@ -528,41 +557,54 @@ $('fcol').onclick=e=>{const b=e.target.closest('.sk');if(!b)return;form.skin=b.d
 $('funit').onclick=e=>{if(e.target.tagName==='BUTTON'){form.unit=e.target.textContent;formSync()}};
 $('ftimes').onclick=e=>{if(e.target.dataset.t){$('ftime').value=e.target.dataset.t;formSync()}};
 for(const i of ['fname','fdose','ftime'])$(i).addEventListener('input',()=>{$('ferr').textContent='';formSync()});
-$('fx').onclick=$('veil').onclick=()=>sheet(false);addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))sheet(false)});
+$('fx').onclick=()=>sheet(false);$('veil').onclick=()=>$('qty').classList.contains('on')?qshow(false):sheet(false);addEventListener('keydown',e=>{if(e.key==='Escape'){if($('qty').classList.contains('on'))qshow(false);else if($('sheet').classList.contains('on'))sheet(false)}});
 $('sheet').onsubmit=async e=>{e.preventDefault();const name=$('fname').value.trim(),time=$('ftime').value;
  if(!name||!time){$('ferr').textContent=name?'اختر موعد الجرعة.':'اكتب اسم الدواء أولًا.';$(name?'ftime':'fname').focus();return}
  if($('fgo').disabled)return;$('fgo').disabled=true;$('fgo').textContent='لحظة…';
  try{const o={name,dose:$('fdose').value.trim(),unit:form.unit,time,skin:form.skin,start:DAY0,taken:{}};
-  if(!ME){localStorage.setItem('dawai_meds',JSON.stringify([o]));location.reload();return}
-  const k=await add_(o);if(!keep())throw 0;sheet(false);sync();requestAnimationFrame(()=>go(k))}catch(x){$('ferr').textContent='تعذّر الحفظ على هذا الجهاز.'}finally{$('fgo').disabled=false;$('fgo').textContent='أضف الشريط'}};
+  if(!ME){localStorage.setItem('dawai_meds',JSON.stringify([o]));try{sessionStorage.setItem('dawai_ask','1')}catch(e){}location.reload();return}
+  const k=await add_(o);if(!keep())throw 0;sheet(false);sync();requestAnimationFrame(()=>go(k));setTimeout(()=>qty(k),900)}catch(x){$('ferr').textContent='تعذّر الحفظ على هذا الجهاز.'}finally{$('fgo').disabled=false;$('fgo').textContent='أضف الشريط'}};
 // keep the form above the on-screen keyboard
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const h=innerHeight-visualViewport.height;$('sheet').style.bottom=typing()&&h>120&&document.body.classList.contains('bare')?h+'px':'';if(!typing())scrollTo(0,0)});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const h=innerHeight-visualViewport.height;for(const x of ['sheet','qty'])$(x).style.bottom=typing()&&h>120&&document.body.classList.contains('bare')?h+'px':'';if(!typing())scrollTo(0,0)});
 
 /* ---------- reminder: a daily calendar event, one per capsule left in the pack ---------- */
 const UA=navigator.userAgent,IOS=/iPad|iPhone|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1;
 // Safari shows its calendar sheet; browsers inside TikTok, Snapchat and the like do not
 const INAPP=/; ?wv|Instagram|FBAN|FBAV|Snapchat|musical_ly|Bytedance|TikTok|CriOS|FxiOS/i.test(UA)||IOS&&!/Safari/.test(UA);
 const saver=window.claude&&claude.use?claude.use('downloads').catch(()=>null):null;
-function remind(k){const m=MEDS[k],o=m.own,[h,mi]=m.t.split(':').map(Number),now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,mi),p=n=>String(n).padStart(2,'0');
- if(st.done[k]||d<=now)d.setDate(d.getDate()+1);
- const left=m.full.filter(id=>m.week0-id[0]>=0&&!(id===m.today&&st.done[k])).length;
- const T=t=>String(t).replace(/([\\,;])/g,'\\$1').replace(/\s+/g,' '),title=T('حان موعد '+(o?o.name+(o.dose?` ${o.dose} ${o.unit}`:''):m.print));
- const day=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`,end=new Date(d.getTime()+3e5);
- const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dawai//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',`UID:dawai-${Date.now()}-${k}@dawai`,'DTSTAMP:'+now.toISOString().replace(/[-:]|\.\d+/g,''),
-  `DTSTART:${day}T${p(h)}${p(mi)}00`,`DTEND:${end.getFullYear()}${p(end.getMonth()+1)}${p(end.getDate())}T${p(end.getHours())}${p(end.getMinutes())}00`,ME?'RRULE:FREQ=DAILY':`RRULE:FREQ=DAILY;COUNT=${left}`,'SUMMARY:'+title,'DESCRIPTION:'+T('افتح «دوائي» وسجّل الجرعة.'),'TRANSP:TRANSPARENT',
-  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR'];
- // calendar lines are at most 75 bytes; longer ones continue after a space
- const enc=new TextEncoder,fold=l=>{let out='',n=0;for(const c of l){const b=enc.encode(c).length;if(n+b>73){out+='\r\n ';n=1}out+=c;n+=b}return out};
- return{text:L.map(fold).join('\r\n')+'\r\n',name:'تذكير '+(o?o.name.replace(/[^\p{L}\p{N} ._-]/gu,''):m.name)+'.ics'}}
-let lastUrl;$('bell').addEventListener('click',e=>{const k=st.med,b=$('bell'),r=remind(k),each=`ثم يذكّرك كل يوم الساعة ${MEDS[k].at}.`;
- b.classList.remove('go2');b.offsetWidth;b.classList.add('go2');buzz(10);
- const file=()=>{say(['حُفظ ملف التذكير.','افتحه لإضافته إلى تقويمك.']);sync()};
- if(saver){e.preventDefault();saver.then(d=>{if(!d){say(['التذكير غير متاح هنا.','افتح التطبيق من رابطه الخاص.']);return sync()}
-   return d.save({filename:r.name,data:new Blob([r.text],{type:'text/calendar;charset=utf-8'})}).then(file)}).catch(()=>{say(['لم يُحفظ التذكير.','اضغط «ذكّرني» للمحاولة مرة أخرى.']);sync()});return}
- if(INAPP){e.preventDefault();say([IOS?'افتح الصفحة في Safari.':'افتح الصفحة في متصفحك.','التقويم لا يفتح من هذا التطبيق.']);return sync()}
- if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(new Blob([r.text],{type:'text/calendar;charset=utf-8'}));
- b.href=lastUrl;b.download=r.name;setTimeout(()=>b.removeAttribute('href'),500); // the tap itself follows the link
- if(IOS){say(['اضغط «إضافة» في التقويم.',each]);sync()}else file()});
+const stamp=(id,h,m)=>id.replace(/-/g,'')+'T'+p2(h)+p2(m);
+function remind(k){const m=MEDS[k],o=m.own,[h,mi]=m.t.split(':').map(Number),n=NOW(),late=st.done[k]||h*60+mi<=n.getHours()*60+n.getMinutes();
+ return{t:'حان موعد '+(o?o.name+(o.dose?` ${o.dose} ${o.unit}`:''):m.print),d:'افتح «دوائي» وسجّل الجرعة.',s:stamp(shift(DAY0,late?1:0),h,mi),r:1,c:ME?0:m.full.filter(id=>m.week0-id[0]>=0&&!(id===m.today&&st.done[k])).length,n:'تذكير '+(o?o.name:m.name)}}
+let lastUrl;
+/* the tap on link a puts ev in the calendar; after(ok) runs once we know which way it went */
+function calendar(e,a,ev,after){const ok=(b)=>{after&&after(true);say([IOS&&!b?'اضغط «إضافة» في التقويم.':'حُفظ ملف التذكير.',IOS&&!b?ev.each:'افتحه لإضافته إلى تقويمك.']);sync()},no=(x,y)=>{after&&after(false);say([x,y]);sync()},name=ev.n.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.ics',blob=()=>new Blob([makeICS(ev)],{type:'text/calendar;charset=utf-8'});
+ if(saver){e.preventDefault();saver.then(d=>d?d.save({filename:name,data:blob()}).then(()=>ok(1)):no('التذكير غير متاح هنا.','افتح التطبيق من رابطه الخاص.')).catch(()=>no('لم يُحفظ التذكير.','اضغط مرة أخرى للمحاولة.'));return}
+ if(INAPP){e.preventDefault();
+  // the home-screen app and in-app browsers cannot open the calendar, so the phone's own browser is asked to
+  const u=new URL('remind.html',location.href);u.search='';u.hash=encodeURIComponent(JSON.stringify({t:ev.t,s:ev.s,r:ev.r,c:ev.c}));let gone=false;const mark=()=>{gone=true};addEventListener('blur',mark,{once:true});document.addEventListener('visibilitychange',mark,{once:true});
+  if(u.protocol==='https:')location.href=IOS?'x-safari-'+u.href:'intent://'+u.href.slice(8)+'#Intent;scheme=https;action=android.intent.action.VIEW;end';
+  setTimeout(()=>{removeEventListener('blur',mark);document.removeEventListener('visibilitychange',mark);if(gone){after&&after(true);say(['أكمل الإضافة في المتصفح.',ev.each]);sync()}else no(IOS?'افتح الصفحة في Safari.':'افتح الصفحة في متصفحك.','التقويم لا يفتح من هذا التطبيق.')},1600);return}
+ if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob());a.href=lastUrl;a.download=name;setTimeout(()=>{a.removeAttribute('href');a.removeAttribute('download')},500); // the tap itself follows the link
+ setTimeout(ok,0)}
+$('bell').addEventListener('click',e=>{const k=st.med,b=$('bell'),ev=remind(k);ev.each=`ثم يذكّرك كل يوم الساعة ${MEDS[k].at}.`;b.classList.remove('go2');b.offsetWidth;b.classList.add('go2');buzz(10);calendar(e,b,ev)});
+/* one evening to buy more */
+function shop(e,a,k){const o=MEDS[k].own,d=buyDay(o.left,st.done[k]);calendar(e,a,{t:'اشترِ '+o.name+(o.dose?` ${o.dose} ${o.unit}`:''),d:'بعد الشراء، حدّث عدد الحبّات في «دوائي».',s:stamp(d,17,0),r:0,c:0,n:'شراء '+o.name,each:`يذكّرك بالشراء ${longDay(d)}، 5 مساءً.`},y=>{if(y){o.buy=d;keep()}})}
+$('buyb').addEventListener('click',e=>{buzz(10);shop(e,$('buyb'),st.med)});
+/* ---------- how many are left ---------- */
+let qk_,qback,qnew=false;const qval=()=>{const t=$('qn').value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\D/g,'');return t===''?null:Math.min(999,+t)};
+function qsync(){const n=qval(),o=MEDS[qk_].own,dn=st.done[qk_];for(const b of $('qk').children)b.setAttribute('aria-pressed',+b.textContent===n);
+ $('qi').innerHTML=n===null?'<span>اكتب العدد لننبّهك قبل نفاد الدواء.</span>':n===0?'<b>لا توجد حبّات متبقية.</b><span>حدّث العدد بعد الشراء.</span>':`<b>تكفيك حتى ${longDay(lastDay(n,dn))}.</b><span>نذكّرك بالشراء ${longDay(buyDay(n,dn))}.</span>`;
+ $('qcal').setAttribute('aria-disabled',!n);$('qok').textContent=n!==null?'احفظ العدد فقط':has(o)&&!qnew?'أوقف متابعة العدد':'لاحقًا'}
+function qty(k,bought){if(!MEDS[k]||!MEDS[k].own)return;qk_=k;qnew=!!bought;const o=MEDS[k].own;qback=document.activeElement;$('qh').textContent=bought?'كم أصبح لديك؟':'كم حبّة لديك؟';$('qs').textContent=o.name+(bought&&o.left?`، مع ${pills(o.left)==='حبّتان'?'الحبّتين':o.left===1?'الحبّة':'الحبّات'} المتبقية.`:'');
+ $('qn').value=has(o)&&!bought?o.left:'';qsync();qshow(true)}
+function qshow(on){if(!on&&document.activeElement)document.activeElement.blur();$('qty').classList.toggle('on',on);$('veil').classList.toggle('on',on);$('qty').inert=!on;$('main').inert=on;$('tabs').inert=on;if(!on&&qback&&qback.isConnected)qback.focus({preventScroll:true})}
+function qsave(){const o=MEDS[qk_].own,n=qval();if(n===null){if(qnew)return true;delete o.left;delete o.buy;delete o.dec}else{if(n!==o.left)delete o.buy;o.left=n;if(st.done[qk_])o.dec=DAY0;else delete o.dec}
+ if(!keep()){$('qi').textContent='تعذّر الحفظ على هذا الجهاز.';return false}return true}
+$('qty').inert=true;$('qn').addEventListener('input',qsync);$('qk').onclick=e=>{if(e.target.tagName==='BUTTON'){$('qn').value=e.target.textContent;qsync();play('slot')}};
+$('qty').querySelector('.cnt').onclick=e=>{const b=e.target.closest('button');if(b){$('qn').value=Math.max(0,Math.min(999,(qval()||0)+ +b.dataset.n));qsync()}};
+$('qx').onclick=()=>qshow(false);$('qty').onsubmit=e=>{e.preventDefault();if(qsave()){qshow(false);sync()}};
+$('qcal').addEventListener('click',e=>{if(!qval()||!qsave()){e.preventDefault();return}const k=qk_;shop(e,$('qcal'),k);setTimeout(()=>{qshow(false);if(st.tab)tab(0);if(k!==st.med)go(k);sync()},60)});
+for(const i of ['qcal','buyb'])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(i).click()}});
 $('bell').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('bell').click()}});
 
 /* ---------- hands ---------- */
@@ -574,9 +616,9 @@ mid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c&&e.detai
 for(const ev of ['pointerdown','touchend','click'])addEventListener(ev,()=>{wake();skip()},{capture:true,passive:true});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)go(c.dataset.k);else if(e.target.closest('#plus'))sheet(true)});
 $('act').onclick=()=>{const k=st.med;if(st.done[k])undo(k);else press(k,...MEDS[k].today.split(',').map(Number),true)};
-$('buy').onclick=()=>setOrder('iron',!st.order.iron);
+$('buy').onclick=()=>ME?qty(st.med,true):setOrder('iron',!st.order.iron);
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)tab([...$('tabs').children].indexOf(b))});
-$('screen').addEventListener('click',e=>{const d=e.target.dataset;if(d.order)setOrder(d.order,!st.order[d.order]);if(d.sw){st[d.sw]=!st[d.sw];e.target.setAttribute('aria-checked',st[d.sw]);if(d.sw==='buzz')buzz(20)}if(d.reset)reset();if(d.del){if(e.target.textContent!=='تأكيد الحذف')e.target.textContent='تأكيد الحذف';else drop(d.del)}});
+$('screen').addEventListener('click',e=>{const d=e.target.dataset;if(d.order)setOrder(d.order,!st.order[d.order]);if(d.sw){st[d.sw]=!st[d.sw];e.target.setAttribute('aria-checked',st[d.sw]);if(d.sw==='buzz')buzz(20)}if(d.reset)reset();if(d.qty)qty(d.qty);if(d.del){if(e.target.classList.contains('sure'))drop(d.del);else{e.target.classList.add('sure');e.target.textContent='تأكيد الحذف';e.target.previousElementSibling.style.display='none'}}});
 addEventListener('resize',()=>{if(typing())return;layout();run()});
 function typing(){return document.activeElement&&document.activeElement.tagName==='INPUT'}
 for(const el of [$('screen'),$('main'),document.scrollingElement])el.addEventListener('scroll',()=>{if(!typing())el.scrollLeft=el.scrollTop=0});
@@ -584,9 +626,9 @@ for(const el of [$('screen'),$('main'),document.scrollingElement])el.addEventLis
 /* ---------- start ---------- */
 nx.set(-360);
 if(ME){build('iron');packs.iron.x.set(-480);packs.iron.el.style.visibility='hidden';packs.iron.el.querySelectorAll('.cell').forEach(c=>c.remove());$('date').textContent=NOW().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'}).replace('،','');
- const boot=()=>{sync();layout();run()};layout();restore().then(boot);
+ const boot=()=>{sync();layout();run();try{if(sessionStorage.getItem('dawai_ask')){sessionStorage.removeItem('dawai_ask');setTimeout(()=>qty(KEYS[0]),900)}}catch(e){}};layout();restore().then(boot);
  // a new day, or a dose that has come due, while the app stayed open
- const fresh=()=>{if(document.hidden)return;if(iso(NOW())!==DAY0){if(!$('sheet').classList.contains('on'))location.reload();return}const n=NOW(),m=n.getHours()*60+n.getMinutes();let ch=false;for(const k of KEYS){const [h,q]=MEDS[k].t.split(':').map(Number),d=h*60+q<=m;if(d!==MEDS[k].due){MEDS[k].due=d;ch=true}}if(ch)sync()};
+ const fresh=()=>{if(document.hidden)return;if(iso(NOW())!==DAY0){if(!document.querySelector('.sheet.on'))location.reload();return}const n=NOW(),m=n.getHours()*60+n.getMinutes();let ch=false;for(const k of KEYS){const [h,q]=MEDS[k].t.split(':').map(Number),d=h*60+q<=m;if(d!==MEDS[k].due){MEDS[k].due=d;ch=true}}if(ch)sync()};
  document.addEventListener('visibilitychange',fresh);addEventListener('pageshow',fresh);setInterval(fresh,20000)}
 else{
 KEYS.forEach(k=>packs[k].x.set(k==='iron'?0:-480));
