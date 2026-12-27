@@ -171,9 +171,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
   </header>
   <main>
     <div class="scene" id="scene"><img src="holidays.webp" width="1012" height="180" alt="Happy Holidays"><svg id="fight" viewBox="0 0 400 236" role="img" aria-label="عنكبوت بقبعة صوف وبطاقة معلّقة بوشاح يتراشقان بكرات الثلج عند شجرة العيد"></svg></div>
-    <p class="sub">اضغط على أي تصميم لتكبيره، ثم حرّكه بيدك.</p>
-    <div class="grid" id="grid"></div>
-    <div class="capped" style="margin-top:clamp(54px,6vw,84px)"><section class="dawai" id="dawai" aria-labelledby="hbT">
+    <div class="capped" style="margin:18px 0 clamp(40px,5vw,64px)"><section class="dawai" id="dawai" aria-labelledby="hbT">
       <div class="tx">
         <h2 id="hbT">دوائي</h2>
         <p>تطبيق عربي مجاني لتتبّع الدواء على هيئة شريط واقعي. اضغط مطوّلًا على كبسولة اليوم حتى ينشقّ القصدير وتسقط في الدرج.</p>
@@ -183,6 +181,8 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
       </div>
       <iframe id="hbF" data-src="dawai/index.html#strip" title="شريط دواء تفاعلي"></iframe>
     </section></div>
+    <p class="sub">اضغط على أي تصميم لتكبيره، ثم حرّكه بيدك.</p>
+    <div class="grid" id="grid"></div>
     <div class="capped" style="margin-top:clamp(54px,6vw,84px)"><section class="tool" id="higgsfield">
       <div>
         <h2>كيف نصنع الصور والحركة؟ باستخدام <bdi>Higgsfield</bdi></h2>
@@ -409,7 +409,7 @@ let sx=null,used=false;
 strip.onclick=()=>openWall();
 strip.addEventListener('pointerdown',e=>sx=e.clientX);strip.addEventListener('pointermove',e=>{if(sx!==null&&sx-e.clientX>26){sx=null;openWall()}});
 for(const t of ['pointerup','pointercancel'])addEventListener(t,()=>sx=null);
-function seat(){const r=slots[0].getBoundingClientRect();strip.style.top=r.top+scrollY+(r.height-strip.offsetHeight)/2+'px';if(wallOn){size();paint()}}
+function seat(){const r=$('hbF').getBoundingClientRect();strip.style.top=r.top+scrollY+(r.height-strip.offsetHeight)/2+'px';if(wallOn){size();paint()}}
 addEventListener('resize',seat);seat();document.fonts?.ready.then(seat);
 if(!still.matches){let n=0;const t=setInterval(()=>{if(used||n++>4)return clearInterval(t);if(cur>=0||site)return;strip.classList.add('lean');setTimeout(()=>strip.classList.remove('lean'),480)},4000)}
 
